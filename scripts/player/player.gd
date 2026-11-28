@@ -20,8 +20,9 @@ const LAYER_PLAYER: int = 2
 
 const WEAPON_BLADE: int = 0
 const WEAPON_CROSSBOW: int = 1
-const WEAPON_COUNT: int = 2
-const WEAPON_LABELS: Array[String] = ["长剑", "连弩"]
+const WEAPON_AXE: int = 2
+const WEAPON_COUNT: int = 3
+const WEAPON_LABELS: Array[String] = ["长剑", "连弩", "斧"]
 
 const MUZZLE_FORWARD: float = 0.35
 const MUZZLE_HEIGHT: float = 0.9
@@ -174,6 +175,19 @@ func take_damage(amount: float, source_position: Vector3 = Vector3.INF) -> void:
 	set_physics_process(false)
 	Audio.play(&"player_death")
 	died.emit()
+
+
+## 检查点复活：清掉死亡状态、回血、挪位置。只给关卡内的波次管理器调用。
+func revive(at: Vector3, hp_ratio := 1.0) -> void:
+	_dead = false
+	_current_hp = clampf(_max_hp * clampf(hp_ratio, 0.1, 1.0), 1.0, _max_hp)
+	global_position = at
+	velocity = Vector3.ZERO
+	_invuln_left = maxf(_invuln_left, 1.2)
+	set_physics_process(true)
+	set_process_unhandled_input(true)
+	hp_changed.emit(_current_hp, _max_hp)
+	Audio.play(&"heal")
 
 
 func heal(amount: float) -> void:
@@ -369,7 +383,7 @@ func _update_attack(delta: float) -> void:
 
 	var aim_dir := _aim_direction()
 	var buffered := _attack_buffer_until_msec > 0 and Time.get_ticks_msec() <= _attack_buffer_until_msec
-	if _weapon_index == WEAPON_BLADE:
+	if _weapon_index != WEAPON_CROSSBOW:  # 剑与斧都是近战
 		if buffered:
 			_attack_buffer_until_msec = 0
 			_begin_swing(aim_dir)
@@ -384,6 +398,8 @@ func _handle_weapon_input() -> void:
 		select_weapon(WEAPON_BLADE)
 	elif Input.is_action_just_pressed("weapon_2"):
 		select_weapon(WEAPON_CROSSBOW)
+	elif Input.is_action_just_pressed("weapon_3"):
+		select_weapon(WEAPON_AXE)
 	elif Input.is_action_just_pressed("weapon_next"):
 		cycle_weapon(1)
 	elif Input.is_action_just_pressed("weapon_prev"):

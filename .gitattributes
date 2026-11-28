@@ -16,6 +16,10 @@
 /art/references/**/*.tga filter=lfs diff=lfs merge=lfs -text
 /art/references/**/*.psd filter=lfs diff=lfs merge=lfs -text
 
+# Weapon deliverables under assets/ (only "-游戏" builds are tracked).
+/assets/art/weapons/**/*.glb filter=lfs diff=lfs merge=lfs -text
+/assets/art/weapons/**/*.png filter=lfs diff=lfs merge=lfs -text
+
 # Preview renders and any remaining model deliverables that fall outside the
 # scoped directories above. Models are binary deliverables: they must always
 # travel through LFS, never as plain blobs.

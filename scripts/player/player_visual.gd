@@ -14,6 +14,8 @@ const CLIP_HIT := "hit"
 const CLIP_DEATH := "death"
 
 const WEAPON_BLADE := 0
+const WEAPON_CROSSBOW := 1
+const WEAPON_AXE := 2
 
 ## 片段自身对应的地面速度基准（米/秒），用于把播放速率对齐到实际移速
 const WALK_REF_SPEED := 2.4
@@ -39,6 +41,7 @@ var _dead := false
 var _last_hp := -1.0
 var _sword: Node3D
 var _crossbow: Node3D
+var _axe: Node3D
 var _last_shot_msec: int = -100000
 
 
@@ -56,8 +59,12 @@ func _ready() -> void:
 			_body.died.connect(_on_died)
 		if _body.has_signal("fired"):
 			_body.fired.connect(_on_fired)
-	_sword = find_child("Cube_009", true, false)
+	# 剑从"蒙皮件 Cube_009"换成挂件 SwordPivot；旧名保留作回退
+	_sword = find_child("SwordPivot", true, false)
+	if _sword == null:
+		_sword = find_child("Cube_009", true, false)
 	_crossbow = find_child("Crossbow", true, false)
+	_axe = find_child("Axe", true, false)
 	_apply_weapon_visual()
 	for from_clip in _anim.get_animation_list():
 		for to_clip in [CLIP_IDLE, CLIP_WALK, CLIP_RUN, CLIP_STRAFE]:
@@ -83,7 +90,7 @@ func _process(delta: float) -> void:
 			return
 
 	# 长剑：按下即挥；弩的后坐由 fired 信号驱动（连发才有动画）
-	if _weapon == WEAPON_BLADE and _attack_pressed():
+	if _weapon != WEAPON_CROSSBOW and _attack_pressed():
 		_play_one_shot(CLIP_ATTACK_BLADE)
 		return
 
@@ -115,7 +122,7 @@ func _process(delta: float) -> void:
 
 ## 是否处于瞄准态：拿弩 + (按住攻击 或 刚开过火)
 func _is_aiming() -> bool:
-	if _weapon == WEAPON_BLADE:
+	if _weapon != WEAPON_CROSSBOW:
 		return false
 	if InputMap.has_action("attack") and Input.is_action_pressed("attack"):
 		return true
@@ -169,12 +176,14 @@ func _on_weapon_changed(index: int, _label: String) -> void:
 	_apply_weapon_visual()
 
 
-## 长剑时显示大剑、隐藏连弩；连弩反之
+## 三把武器互斥显示：长剑 / 连弩 / 斧
 func _apply_weapon_visual() -> void:
 	if _sword != null:
 		_sword.visible = _weapon == WEAPON_BLADE
 	if _crossbow != null:
-		_crossbow.visible = _weapon != WEAPON_BLADE
+		_crossbow.visible = _weapon == WEAPON_CROSSBOW
+	if _axe != null:
+		_axe.visible = _weapon == WEAPON_AXE
 
 
 func _on_hp_changed(current: float, _maximum: float) -> void:

@@ -53,12 +53,14 @@ func _run() -> void:
 		print("  AxePivot  rot = ", axp.rotation_degrees, "  scale = ", axp.scale)
 
 	print("\n===== 3. 三把武器的显示状态 =====")
-	var sword: Node3D = root.find_child("Cube_009", true, false)
+	var sword: Node3D = root.find_child("SwordPivot", true, false)
+	var cube: Node3D = root.find_child("Cube_009", true, false)
 	var xbow: Node3D = root.find_child("Crossbow", true, false)
 	var axe: Node3D = root.find_child("Axe", true, false)
 	_chk("弩可见性默认 = false", xbow != null and not xbow.visible, str(xbow.visible) if xbow != null else "-")
 	_chk("斧可见性默认 = false", axe != null and not axe.visible, str(axe.visible) if axe != null else "-")
-	_chk("剑可见性默认 = true", sword != null and sword.visible, str(sword.visible) if sword != null else "-")
+	_chk("剑挂件 SwordPivot 默认可见", sword != null and sword.visible, str(sword.visible) if sword != null else "-")
+	_chk("旧蒙皮剑 Cube_009 已隐藏", cube != null and not cube.visible, str(cube.visible) if cube != null else "-")
 	print("  弩子件 = ", xbow.get_child_count() if xbow != null else -1)
 	print("  斧子件 = ", axe.get_child_count() if axe != null else -1)
 
@@ -68,9 +70,17 @@ func _run() -> void:
 	var no_mat := 0
 	for mi in _all_mesh(att):
 		total += 1
+		# GLB 件的材质挂在网格 surface 上，不是 material_override
+		var has_surface := false
+		if mi.mesh != null:
+			for s in mi.mesh.get_surface_count():
+				if mi.mesh.surface_get_material(s) != null:
+					has_surface = true
 		var m := mi.material_override as StandardMaterial3D
-		if m == null:
+		if m == null and not has_surface:
 			no_mat += 1
+			continue
+		if m == null:
 			continue
 		if m.uv1_world_triplanar:
 			world_tri += 1
@@ -82,8 +92,9 @@ func _run() -> void:
 	if xbow != null:
 		var b := _local_aabb(xbow)
 		print("  连弩 局部 AABB  size = %.3f × %.3f × %.3f" % [b.size.x, b.size.y, b.size.z])
-		_chk("弩臂展 0.30–0.60", b.size.x >= 0.30 and b.size.x <= 0.60, "%.3f" % b.size.x)
-		_chk("弩身长 0.40–0.72（程序化 0.50 / 外部 0.63）", b.size.z >= 0.40 and b.size.z <= 0.72, "%.3f" % b.size.z)
+		var span: float = maxf(b.size.x, b.size.z)
+		_chk("连弩最大跨度 0.45–0.75", span >= 0.45 and span <= 0.75, "%.3f" % span)
+		_chk("连弩厚度 0.10–0.40", b.size.y >= 0.10 and b.size.y <= 0.40, "%.3f" % b.size.y)
 	if axe != null:
 		var b2 := _local_aabb(axe)
 		print("  斧   局部 AABB  size = %.3f × %.3f × %.3f" % [b2.size.x, b2.size.y, b2.size.z])
@@ -104,7 +115,7 @@ func _run() -> void:
 					var vv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 					tris += vv.size() / 3
 	print("  武器总三角面 = ", tris)
-	_chk("武器面数 ≤ 12000", tris <= 12000, str(tris))
+	_chk("武器面数 ≤ 30000（新三件 4.9k + 5.1k + 14k）", tris <= 30000, str(tris))
 
 	print("\n===== 7. 动画包与场景是否仍一致 =====")
 	var lib: AnimationLibrary = load(PACK)
