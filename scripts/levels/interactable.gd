@@ -3,7 +3,12 @@ extends Area3D
 ## 最小交互：靠近显示浮标，按 E 在屏幕底部弹一行剧情文本。
 ## 不依赖 HUD / InputMap / 全局单例——所有节点都在本脚本里建，拆掉不影响别处。
 
+## 第一次（以及之后每次）读到时发出：关卡可以用它推进状态，不必自己再抓按键。
+signal activated
+
 const FONT_SCALE := 1.0
+## Label3D 默认字库没有 CJK，浮标上的中文会变成方框。
+const CJK_FONT := preload("res://assets/fonts/NotoSansSC-Regular.ttf")
 const RADIUS := 2.4
 const READ_SECONDS := 6.0
 
@@ -34,6 +39,7 @@ func _ready() -> void:
 
 	_mark = Label3D.new()
 	_mark.name = "Mark"
+	_mark.font = CJK_FONT
 	_mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_mark.no_depth_test = true
 	_mark.font_size = 64
@@ -116,6 +122,7 @@ func _start_reading() -> void:
 	_read = true
 	_timer = READ_SECONDS
 	_text.text = body if not body.is_empty() else title
+	activated.emit()
 	_panel.visible = true
 	_mark.visible = false
 
