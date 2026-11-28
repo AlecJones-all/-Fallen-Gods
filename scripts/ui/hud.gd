@@ -28,7 +28,7 @@ const KEY_HINT_ROWS := {
 	"冲刺": ["sprint"],
 	"闪避": ["dash"],
 	"攻击": ["attack"],
-	"换武器": ["weapon_1", "weapon_2", "weapon_next"],
+	"换武器": ["weapon_1", "weapon_2", "weapon_3", "weapon_next"],
 	"暂停": ["pause"],
 }
 
@@ -520,7 +520,20 @@ func _weapon_text(label: String) -> String:
 
 
 func _apply_dungeon_status(floor_number: int, cleared: int, total: int, active_left: int) -> void:
-	_floor_label.text = "第 %d 层 · 清剿 %d/%d" % [floor_number, cleared, total]
+	# 纯场景关（第 8 关这类）没有"清剿 n/n"，自己给标题，别硬套副本格式。
+	var title := ""
+	if is_instance_valid(_dungeon) and _dungeon.has_method(&"get_level_title"):
+		title = str(_dungeon.call(&"get_level_title"))
+	if not title.is_empty():
+		_floor_label.text = title
+	else:
+		_floor_label.text = "第 %d 层 · 清剿 %d/%d" % [floor_number, cleared, total]
+	var hint := ""
+	if is_instance_valid(_dungeon) and _dungeon.has_method(&"get_objective_hint"):
+		hint = str(_dungeon.call(&"get_objective_hint"))
+	if not hint.is_empty():
+		_objective_label.text = hint
+		return
 	var elites := _node_int(_dungeon, &"get_active_elite_count", 0)
 	if active_left > 0:
 		_objective_label.text = "剩余敌人 %d" % active_left

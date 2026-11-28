@@ -9,8 +9,17 @@
 assets/anim_src/*.fbx
 assets/anim_src/*.fbx.import
 
+# Curated Mixamo actions under art/animations are local-only too (same
+# licensing stance). Only the README manifest and derived retargeted
+# libraries (.tres/.glb) enter the repo.
+/art/animations/**/*.fbx
+/art/animations/**/*.fbx.import
+
 # Third-party source asset packs are kept local only
 assets/anim_src/*/
+
+# Scratch space for one-off probes / extracted textures
+/.tmp_props/
 
 # Development screenshots and reference renders are kept local only
 docs/**/*.png
@@ -21,6 +30,11 @@ docs/**/*.png.import
 /*.glb.import
 /*.png
 /*.png.import
+
+# Weapon generators (Meshy) output high-poly sources up to 68 MB; only the
+# decimated "-游戏" build ships. Sources stay local, deliverables go through LFS.
+/assets/art/weapons/*.glb
+!/assets/art/weapons/*-游戏.glb
 
 # Third-party reference models (Warcraft fan remake, Hircine, etc.) are licensed
 # for internal shape study only. Never commit them to a public repo.

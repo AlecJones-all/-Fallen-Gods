@@ -12,6 +12,7 @@ const KEY_BINDINGS := {
 	"pause": KEY_ESCAPE,
 	"weapon_1": KEY_1,
 	"weapon_2": KEY_2,
+	"weapon_3": KEY_3,
 }
 
 const MOUSE_BINDINGS := {

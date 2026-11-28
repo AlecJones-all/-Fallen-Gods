@@ -2,14 +2,7 @@
 
 [ext_resource type="Texture2D" path="res://assets/characters/rogue_knight/textures/Rogue Knight texture.png" id="1_d2ge7"]
 [ext_resource type="Texture2D" path="res://assets/characters/rogue_knight/textures/Dagger Hand paint.png" id="2_qc1g2"]
-[ext_resource type="Texture2D" path="res://assets/materials/iron_rust_albedo.png" id="3_e80pv"]
-[ext_resource type="Texture2D" path="res://assets/materials/iron_rust_normal.png" id="4_xuvn2"]
-[ext_resource type="Texture2D" path="res://assets/materials/wood_dry_albedo.png" id="5_vhypd"]
-[ext_resource type="Texture2D" path="res://assets/materials/wood_dry_normal.png" id="6_2n0bv"]
-[ext_resource type="Texture2D" path="res://assets/materials/bone_albedo.png" id="7_n8d1j"]
-[ext_resource type="Texture2D" path="res://assets/materials/bone_normal.png" id="8_ljbeo"]
-[ext_resource type="Texture2D" path="res://assets/materials/cloth_rot_albedo.png" id="9_pr54d"]
-[ext_resource type="Texture2D" path="res://assets/materials/cloth_rot_normal.png" id="10_1ecln"]
+[ext_resource type="Script" path="res://scripts/player/weapon_prop.gd" id="3_qc1g2"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ig23o"]
 resource_name = "Rogue Knight texture"
@@ -211,250 +204,6 @@ _surfaces = [{
 "vertex_count": 1122,
 "vertex_data": PackedByteArray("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")
 }]
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rp7os"]
-albedo_texture = ExtResource("3_e80pv")
-metallic = 0.55
-roughness = 0.62
-normal_enabled = true
-normal_scale = 1.2
-normal_texture = ExtResource("4_xuvn2")
-uv1_scale = Vector3(7, 7, 7)
-uv1_triplanar = true
-texture_filter = 5
-
-[sub_resource type="BoxMesh" id="BoxMesh_tgfd7"]
-size = Vector3(0.048, 0.072, 0.38)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8rf7n"]
-albedo_color = Color(0.58, 0.56, 0.55, 1)
-albedo_texture = ExtResource("3_e80pv")
-metallic = 0.55
-roughness = 0.62
-normal_enabled = true
-normal_scale = 1.2
-normal_texture = ExtResource("4_xuvn2")
-uv1_scale = Vector3(7, 7, 7)
-uv1_triplanar = true
-texture_filter = 5
-
-[sub_resource type="BoxMesh" id="BoxMesh_yq8u8"]
-size = Vector3(0.01, 0.018, 0.22)
-
-[sub_resource type="BoxMesh" id="BoxMesh_oc057"]
-size = Vector3(0.01, 0.018, 0.22)
-
-[sub_resource type="BoxMesh" id="BoxMesh_tavii"]
-size = Vector3(0.05, 0.055, 0.075)
-
-[sub_resource type="BoxMesh" id="BoxMesh_qu70a"]
-size = Vector3(0.012, 0.045, 0.014)
-
-[sub_resource type="TorusMesh" id="TorusMesh_ng8y6"]
-inner_radius = 0.02
-outer_radius = 0.028
-rings = 10
-ring_segments = 5
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_v886r"]
-albedo_color = Color(1, 0.96, 0.9, 1)
-albedo_texture = ExtResource("5_vhypd")
-roughness = 0.8
-normal_enabled = true
-normal_scale = 1.2
-normal_texture = ExtResource("6_2n0bv")
-uv1_scale = Vector3(5, 5, 5)
-uv1_triplanar = true
-texture_filter = 5
-
-[sub_resource type="BoxMesh" id="BoxMesh_n2w8h"]
-size = Vector3(0.042, 0.13, 0.048)
-
-[sub_resource type="BoxMesh" id="BoxMesh_7vh0m"]
-size = Vector3(0.062, 0.05, 0.052)
-
-[sub_resource type="BoxMesh" id="BoxMesh_8b8fk"]
-size = Vector3(0.006, 0.032, 0.012)
-
-[sub_resource type="BoxMesh" id="BoxMesh_vd2ws"]
-size = Vector3(0.09, 0.02, 0.03)
-
-[sub_resource type="BoxMesh" id="BoxMesh_mc3l1"]
-size = Vector3(0.088, 0.019, 0.028)
-
-[sub_resource type="BoxMesh" id="BoxMesh_otm3w"]
-size = Vector3(0.082, 0.018, 0.026)
-
-[sub_resource type="BoxMesh" id="BoxMesh_x1ywa"]
-size = Vector3(0.022, 0.016, 0.024)
-
-[sub_resource type="BoxMesh" id="BoxMesh_etvyh"]
-size = Vector3(0.09, 0.02, 0.03)
-
-[sub_resource type="BoxMesh" id="BoxMesh_llud8"]
-size = Vector3(0.088, 0.019, 0.028)
-
-[sub_resource type="BoxMesh" id="BoxMesh_inkoc"]
-size = Vector3(0.082, 0.018, 0.026)
-
-[sub_resource type="BoxMesh" id="BoxMesh_t7ca2"]
-size = Vector3(0.022, 0.016, 0.024)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_soghf"]
-albedo_texture = ExtResource("7_n8d1j")
-roughness = 0.72
-normal_enabled = true
-normal_scale = 1.2
-normal_texture = ExtResource("8_ljbeo")
-uv1_scale = Vector3(10, 10, 10)
-uv1_triplanar = true
-texture_filter = 5
-
-[sub_resource type="BoxMesh" id="BoxMesh_g5ak5"]
-size = Vector3(0.007, 0.007, 0.39640003)
-
-[sub_resource type="BoxMesh" id="BoxMesh_vdgc3"]
-size = Vector3(0.007, 0.007, 0.39640003)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_l01lg"]
-albedo_color = Color(0.85, 0.8, 0.72, 1)
-albedo_texture = ExtResource("9_pr54d")
-roughness = 0.96
-normal_enabled = true
-normal_scale = 1.2
-normal_texture = ExtResource("10_1ecln")
-uv1_scale = Vector3(14, 14, 14)
-uv1_triplanar = true
-texture_filter = 5
-
-[sub_resource type="TorusMesh" id="TorusMesh_3vrrf"]
-inner_radius = 0.03
-outer_radius = 0.04
-rings = 10
-ring_segments = 5
-
-[sub_resource type="TorusMesh" id="TorusMesh_t53k4"]
-inner_radius = 0.03
-outer_radius = 0.04
-rings = 10
-ring_segments = 5
-
-[sub_resource type="TorusMesh" id="TorusMesh_igu0a"]
-inner_radius = 0.03
-outer_radius = 0.04
-rings = 10
-ring_segments = 5
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_n0pov"]
-top_radius = 0.0055
-bottom_radius = 0.0055
-height = 0.3
-radial_segments = 6
-rings = 1
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_k6tm3"]
-albedo_color = Color(1.35, 1.32, 1.28, 1)
-albedo_texture = ExtResource("3_e80pv")
-metallic = 0.55
-roughness = 0.55
-normal_enabled = true
-normal_scale = 1.2
-normal_texture = ExtResource("4_xuvn2")
-uv1_scale = Vector3(11, 11, 11)
-uv1_triplanar = true
-texture_filter = 5
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_x4b6b"]
-top_radius = 0.0005
-bottom_radius = 0.011
-height = 0.045
-radial_segments = 4
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hj0w6"]
-albedo_color = Color(0.55, 0.1, 0.08, 1)
-emission_enabled = true
-emission = Color(0.55, 0.1, 0.08, 1)
-emission_energy_multiplier = 1.2
-
-[sub_resource type="BoxMesh" id="BoxMesh_g2jjt"]
-size = Vector3(0.003, 0.014, 0.048)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_0b3t8"]
-top_radius = 0.019
-bottom_radius = 0.023
-height = 0.8
-radial_segments = 10
-rings = 2
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_i4cpn"]
-top_radius = 0.026
-bottom_radius = 0.03
-height = 0.07
-radial_segments = 8
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_g6tk1"]
-top_radius = 0.022
-bottom_radius = 0.026
-height = 0.05
-radial_segments = 8
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_tmxij"]
-_surfaces = [{
-"aabb": AABB(0.02, 0.542, -0.007, 0.41799998, 0.356, 0.014),
-"format": 34359738375,
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 96,
-"vertex_data": PackedByteArray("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")
-}]
-
-[sub_resource type="BoxMesh" id="BoxMesh_b1k1k"]
-size = Vector3(0.03, 0.075, 0.004)
-
-[sub_resource type="BoxMesh" id="BoxMesh_eyxk8"]
-size = Vector3(0.02, 0.026, 0.09394147)
-
-[sub_resource type="BoxMesh" id="BoxMesh_kolmr"]
-size = Vector3(0.016, 0.02, 0.061846588)
-
-[sub_resource type="TorusMesh" id="TorusMesh_1xn3a"]
-inner_radius = 0.021
-outer_radius = 0.028
-rings = 10
-ring_segments = 5
-
-[sub_resource type="TorusMesh" id="TorusMesh_wfnw3"]
-inner_radius = 0.021
-outer_radius = 0.028
-rings = 10
-ring_segments = 5
-
-[sub_resource type="TorusMesh" id="TorusMesh_66cut"]
-inner_radius = 0.021
-outer_radius = 0.028
-rings = 10
-ring_segments = 5
-
-[sub_resource type="TorusMesh" id="TorusMesh_re5vh"]
-inner_radius = 0.021
-outer_radius = 0.028
-rings = 10
-ring_segments = 5
-
-[sub_resource type="BoxMesh" id="BoxMesh_cvsap"]
-size = Vector3(0.04, 0.016, 0.006)
-
-[sub_resource type="BoxMesh" id="BoxMesh_j6blk"]
-size = Vector3(0.006, 0.016, 0.036)
-
-[sub_resource type="TorusMesh" id="TorusMesh_snsks"]
-inner_radius = 0.02
-outer_radius = 0.03
-rings = 10
-ring_segments = 5
-
-[sub_resource type="BoxMesh" id="BoxMesh_tohxd"]
-size = Vector3(0.006, 0.11, 0.012)
 
 [sub_resource type="Animation" id="Animation_xuvn2"]
 length = 1.1
@@ -3366,6 +3115,7 @@ skin = SubResource("Skin_n33nq")
 skeleton = NodePath("..")
 
 [node name="Cube_009" type="MeshInstance3D" parent="Skeleton3D" unique_id=1325391392]
+visible = false
 mesh = SubResource("ArrayMesh_vhypd")
 skin = SubResource("Skin_n33nq")
 skeleton = NodePath("..")
@@ -3379,217 +3129,36 @@ bone_idx = 23
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.04, 0)
 
 [node name="Crossbow" type="Node3D" parent="Skeleton3D/WeaponAttachment/XbowPivot" unique_id=1501224378]
-transform = Transform3D(0.047889665, 0.09683762, -0.9941474, 0.09535509, 0.9903005, 0.1010563, 0.9942907, -0.09963657, 0.0381912, -0.01165175, 0.02119667, -0.11270529)
+transform = Transform3D(0.047889665, 0.09683762, -0.9941474, 0.09535509, 0.9903005, 0.1010563, 0.9942907, -0.09963657, 0.0381912, 0, 0, 0)
 visible = false
 
-[node name="Stock" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/XbowPivot/Crossbow" unique_id=540018422]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0.1)
-material_override = SubResource("StandardMaterial3D_rp7os")
-mesh = SubResource("BoxMesh_tgfd7")
-
-[node name="RailL" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/XbowPivot/Crossbow" unique_id=253263437]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.014, 0.058, 0.15)
-material_override = SubResource("StandardMaterial3D_8rf7n")
-mesh = SubResource("BoxMesh_yq8u8")
-
-[node name="RailR" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/XbowPivot/Crossbow" unique_id=60904835]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.014, 0.058, 0.15)
-material_override = SubResource("StandardMaterial3D_8rf7n")
-mesh = SubResource("BoxMesh_oc057")
-
-[node name="TriggerHousing" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/XbowPivot/Crossbow" unique_id=1246439893]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.045, 0.03)
-material_override = SubResource("StandardMaterial3D_rp7os")
-mesh = SubResource("BoxMesh_tavii")
-
-[node name="Trigger" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/XbowPivot/Crossbow" unique_id=459788796]
-transform = Transform3D(1, 0, 0, 0, 0.9396926, 0.34202012, 0, -0.34202012, 0.9396926, 0, -0.062, 0.055)
-material_override = SubResource("StandardMaterial3D_8rf7n")
-mesh = SubResource("BoxMesh_qu70a")
-
-[node name="TriggerGuard" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/XbowPivot/Crossbow" unique_id=552473031]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, -0.072, 0.062)
-material_override = SubResource("StandardMaterial3D_8rf7n")
-mesh = SubResource("TorusMesh_ng8y6")
-
-[node name="Grip" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/XbowPivot/Crossbow" unique_id=1760305732]
-transform = Transform3D(1, 0, 0, 0, 0.9659258, 0.25881904, 0, -0.25881904, 0.9659258, 0, -0.085, -0.02)
-material_override = SubResource("StandardMaterial3D_v886r")
-mesh = SubResource("BoxMesh_n2w8h")
-
-[node name="ProdMount" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/XbowPivot/Crossbow" unique_id=1811445557]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0.285)
-material_override = SubResource("StandardMaterial3D_rp7os")
-mesh = SubResource("BoxMesh_7vh0m")
-
-[node name="Sight" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/XbowPivot/Crossbow" unique_id=972558106]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.076, 0.265)
-material_override = SubResource("StandardMaterial3D_8rf7n")
-mesh = SubResource("BoxMesh_8b8fk")
-
-[node name="Limb0L" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/XbowPivot/Crossbow" unique_id=2012967918]
-transform = Transform3D(0.9781476, 0, -0.2079117, 0, 1, 0, 0.2079117, 0, 0.9781476, -0.052, 0.03, 0.3)
-material_override = SubResource("StandardMaterial3D_rp7os")
-mesh = SubResource("BoxMesh_vd2ws")
-
-[node name="Limb1L" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/XbowPivot/Crossbow" unique_id=1860934659]
-transform = Transform3D(0.88294756, 0, -0.46947157, 0, 1, 0, 0.46947157, 0, 0.88294756, -0.133, 0.03, 0.318)
-material_override = SubResource("StandardMaterial3D_rp7os")
-mesh = SubResource("BoxMesh_mc3l1")
-
-[node name="Limb2L" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/XbowPivot/Crossbow" unique_id=4315407]
-transform = Transform3D(0.6946584, 0, -0.7193398, 0, 1, 0, 0.7193398, 0, 0.6946584, -0.203, 0.03, 0.352)
-material_override = SubResource("StandardMaterial3D_rp7os")
-mesh = SubResource("BoxMesh_otm3w")
-
-[node name="TipL" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/XbowPivot/Crossbow" unique_id=1049027274]
-transform = Transform3D(0.66913056, 0, -0.74314487, 0, 1, 0, 0.74314487, 0, 0.66913056, -0.238, 0.03, 0.392)
-material_override = SubResource("StandardMaterial3D_8rf7n")
-mesh = SubResource("BoxMesh_x1ywa")
-
-[node name="Limb0R" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/XbowPivot/Crossbow" unique_id=915231754]
-transform = Transform3D(0.9781476, 0, 0.2079117, 0, 1, 0, -0.2079117, 0, 0.9781476, 0.052, 0.03, 0.3)
-material_override = SubResource("StandardMaterial3D_rp7os")
-mesh = SubResource("BoxMesh_etvyh")
-
-[node name="Limb1R" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/XbowPivot/Crossbow" unique_id=2015127495]
-transform = Transform3D(0.88294756, 0, 0.46947157, 0, 1, 0, -0.46947157, 0, 0.88294756, 0.133, 0.03, 0.318)
-material_override = SubResource("StandardMaterial3D_rp7os")
-mesh = SubResource("BoxMesh_llud8")
-
-[node name="Limb2R" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/XbowPivot/Crossbow" unique_id=593491525]
-transform = Transform3D(0.6946584, 0, 0.7193398, 0, 1, 0, -0.7193398, 0, 0.6946584, 0.203, 0.03, 0.352)
-material_override = SubResource("StandardMaterial3D_rp7os")
-mesh = SubResource("BoxMesh_inkoc")
-
-[node name="TipR" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/XbowPivot/Crossbow" unique_id=1485005909]
-transform = Transform3D(0.66913056, 0, 0.74314487, 0, 1, 0, -0.74314487, 0, 0.66913056, 0.238, 0.03, 0.392)
-material_override = SubResource("StandardMaterial3D_8rf7n")
-mesh = SubResource("BoxMesh_t7ca2")
-
-[node name="StringL" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/XbowPivot/Crossbow" unique_id=598216276]
-transform = Transform3D(0.79969716, 0, -0.6004036, 0, 1, 0, 0.6004036, 0, 0.79969716, -0.119, 0.03, 0.2335)
-material_override = SubResource("StandardMaterial3D_soghf")
-mesh = SubResource("BoxMesh_g5ak5")
-
-[node name="StringR" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/XbowPivot/Crossbow" unique_id=1195893901]
-transform = Transform3D(0.79969716, 0, 0.6004036, 0, 1, 0, -0.6004036, 0, 0.79969716, 0.119, 0.03, 0.2335)
-material_override = SubResource("StandardMaterial3D_soghf")
-mesh = SubResource("BoxMesh_vdgc3")
-
-[node name="Bind0" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/XbowPivot/Crossbow" unique_id=431339737]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.02, -0.03)
-material_override = SubResource("StandardMaterial3D_l01lg")
-mesh = SubResource("TorusMesh_3vrrf")
-
-[node name="Bind1" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/XbowPivot/Crossbow" unique_id=992524707]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.02, 0.08)
-material_override = SubResource("StandardMaterial3D_l01lg")
-mesh = SubResource("TorusMesh_t53k4")
-
-[node name="Bind2" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/XbowPivot/Crossbow" unique_id=233843893]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.02, 0.19)
-material_override = SubResource("StandardMaterial3D_l01lg")
-mesh = SubResource("TorusMesh_igu0a")
-
-[node name="Bolt" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/XbowPivot/Crossbow" unique_id=1483028961]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.052, 0.17)
-material_override = SubResource("StandardMaterial3D_soghf")
-mesh = SubResource("CylinderMesh_n0pov")
-
-[node name="BoltHead" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/XbowPivot/Crossbow" unique_id=1992094598]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.052, 0.335)
-material_override = SubResource("StandardMaterial3D_k6tm3")
-mesh = SubResource("CylinderMesh_x4b6b")
-
-[node name="Ember" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/XbowPivot/Crossbow" unique_id=1253607825]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.026, -0.045, 0.03)
-material_override = SubResource("StandardMaterial3D_hj0w6")
-mesh = SubResource("BoxMesh_g2jjt")
-
 [node name="Muzzle" type="Marker3D" parent="Skeleton3D/WeaponAttachment/XbowPivot/Crossbow" unique_id=746160414]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.014336736, -0.070631795, 0.31460172)
+
+[node name="Model" type="Node3D" parent="Skeleton3D/WeaponAttachment/XbowPivot/Crossbow" unique_id=1718785004]
+transform = Transform3D(-0.98034, -0.19731486, -0.00052359863, 0.1973152, -0.9803398, -0.0006981316, -0.00037555286, -0.0007877203, 0.99999964, -0.0009768719, -0.004806996, 0.024426142)
+script = ExtResource("3_qc1g2")
+glb_path = "res://assets/art/weapons/连弩-游戏.glb"
+model_scale = 0.4886
 
 [node name="AxePivot" type="Node3D" parent="Skeleton3D/WeaponAttachment" unique_id=2041751710]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
 
 [node name="Axe" type="Node3D" parent="Skeleton3D/WeaponAttachment/AxePivot" unique_id=1482462330]
-transform = Transform3D(0.78, 0, 0, 0, 0.78, 0, 0, 0, 0.78, 0, 0, 0)
 visible = false
 
-[node name="Handle" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/AxePivot/Axe" unique_id=390332608]
-transform = Transform3D(1.12, 0, 0, 0, 1, 0, 0, 0, 0.88, 0, 0.1, 0)
-material_override = SubResource("StandardMaterial3D_v886r")
-mesh = SubResource("CylinderMesh_0b3t8")
+[node name="Model" type="Node3D" parent="Skeleton3D/WeaponAttachment/AxePivot/Axe" unique_id=608886772]
+transform = Transform3D(-0.41523376, 0.17730793, -0.8922684, -0.1629765, 0.95045507, 0.2647147, 0.89499706, 0.25533724, -0.365764, -0.031773582, -0.17032154, -0.045756433)
+script = ExtResource("3_qc1g2")
+glb_path = "res://assets/art/weapons/one_handed_axe-游戏.glb"
+model_scale = 1.28
 
-[node name="Collar0" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/AxePivot/Axe" unique_id=1825634577]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
-material_override = SubResource("StandardMaterial3D_8rf7n")
-mesh = SubResource("CylinderMesh_i4cpn")
+[node name="SwordPivot" type="Node3D" parent="Skeleton3D/WeaponAttachment" unique_id=1639789610]
 
-[node name="Collar1" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/AxePivot/Axe" unique_id=677031552]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.545, 0)
-material_override = SubResource("StandardMaterial3D_8rf7n")
-mesh = SubResource("CylinderMesh_g6tk1")
-
-[node name="Blade" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/AxePivot/Axe" unique_id=1761817437]
-material_override = SubResource("StandardMaterial3D_rp7os")
-mesh = SubResource("ArrayMesh_tmxij")
-
-[node name="EdgeHighlight" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/AxePivot/Axe" unique_id=536345084]
-transform = Transform3D(0.99026805, -0.1391731, 0, 0.1391731, 0.99026805, 0, 0, 0, 1, 0.425, 0.66, 0)
-material_override = SubResource("StandardMaterial3D_k6tm3")
-mesh = SubResource("BoxMesh_b1k1k")
-
-[node name="HookA" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/AxePivot/Axe" unique_id=1975806305]
-transform = Transform3D(0, 0.42579725, 0.9048186, 0, 0.9048186, -0.42579725, -1, 0, 0, -0.0625, 0.58000004, 0)
-material_override = SubResource("StandardMaterial3D_8rf7n")
-mesh = SubResource("BoxMesh_eyxk8")
-
-[node name="HookB" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/AxePivot/Axe" unique_id=509458528]
-transform = Transform3D(0, 0.97014254, 0.24253564, 0, 0.24253564, -0.97014254, -1, 0, 0, -0.1125, 0.63, 0)
-material_override = SubResource("StandardMaterial3D_8rf7n")
-mesh = SubResource("BoxMesh_kolmr")
-
-[node name="Wrap0" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/AxePivot/Axe" unique_id=444199390]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, -0.13, 0)
-material_override = SubResource("StandardMaterial3D_l01lg")
-mesh = SubResource("TorusMesh_1xn3a")
-
-[node name="Wrap1" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/AxePivot/Axe" unique_id=627314794]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, -0.065, 0)
-material_override = SubResource("StandardMaterial3D_l01lg")
-mesh = SubResource("TorusMesh_wfnw3")
-
-[node name="Wrap2" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/AxePivot/Axe" unique_id=507614879]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
-material_override = SubResource("StandardMaterial3D_l01lg")
-mesh = SubResource("TorusMesh_66cut")
-
-[node name="Wrap3" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/AxePivot/Axe" unique_id=1817649931]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.065, 0)
-material_override = SubResource("StandardMaterial3D_l01lg")
-mesh = SubResource("TorusMesh_re5vh")
-
-[node name="WedgeA" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/AxePivot/Axe" unique_id=99559745]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
-material_override = SubResource("StandardMaterial3D_8rf7n")
-mesh = SubResource("BoxMesh_cvsap")
-
-[node name="WedgeB" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/AxePivot/Axe" unique_id=1165973309]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
-material_override = SubResource("StandardMaterial3D_8rf7n")
-mesh = SubResource("BoxMesh_j6blk")
-
-[node name="Pommel" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/AxePivot/Axe" unique_id=1091295285]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, -0.305, 0)
-material_override = SubResource("StandardMaterial3D_rp7os")
-mesh = SubResource("TorusMesh_snsks")
-
-[node name="Ember" type="MeshInstance3D" parent="Skeleton3D/WeaponAttachment/AxePivot/Axe" unique_id=667008027]
-transform = Transform3D(0.9781476, 0.2079117, 0, -0.2079117, 0.9781476, 0, 0, 0, 1, 0.07, 0.72, 0)
-material_override = SubResource("StandardMaterial3D_hj0w6")
-mesh = SubResource("BoxMesh_tohxd")
+[node name="Sword" type="Node3D" parent="Skeleton3D/WeaponAttachment/SwordPivot" unique_id=1512884345]
+transform = Transform3D(-0.4153518, 0.17732856, -0.89220935, -0.8949333, -0.2554351, 0.36585155, -0.16302566, 0.9504249, 0.26479265, -0.01595957, 0.022989161, -0.085538246)
+script = ExtResource("3_qc1g2")
+glb_path = "res://assets/art/weapons/one_handed_sword-游戏.glb"
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1107210502]
 libraries/ = SubResource("AnimationLibrary_xuvn2")
