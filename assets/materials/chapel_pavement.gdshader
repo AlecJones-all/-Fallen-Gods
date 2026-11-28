@@ -26,49 +26,60 @@ float band(float x, float width, float foot) {
 	return mask * (width / w);
 }
 
+float rubble(vec2 p) {
+	vec2 i=floor(p), f=fract(p);
+	vec2 w=f*f*(3.0-2.0*f);
+	vec4 h=fract(sin(dot(i,vec2(23.7,81.3))+vec4(0,23.7,81.3,105.0))*15437.16);
+	return mix(mix(h.x,h.y,w.x),mix(h.z,h.w,w.x),w.y);
+}
 void fragment() {
 	vec2 p = floor_pos;
 	float foot = footprint(p);
 
-	float row = floor(p.y / 1.05);
-	vec2 brick = vec2(p.x / 1.8 + mod(row, 2.0) * 0.5, p.y / 1.05);
-	vec2 grid = min(fract(brick), 1.0 - fract(brick)) * vec2(1.8, 1.05);
+	// --- 石板铺装：1.35 m（X）× 2.05 m（Z），沿中轴错缝 ---
+	vec2 slab = p + 0.048*vec2(rubble(p*2.5),rubble(p.yx*3.3));
+	float row = floor(slab.x / 1.35);
+	vec2 brick = vec2(slab.x / 1.35, slab.y / 2.05 + mod(row, 2.0) * 0.5);
+	vec2 grid = min(fract(brick), 1.0 - fract(brick)) * vec2(1.35, 2.05);
 	// Mortar joints: the ramp grows to at least a pixel and the darkening fades in proportion,
 	// so a far floor reads as plain stone instead of a crawling grid of dark lines.
 	float edge = min(grid.x, grid.y);
-	float ramp = max(0.026, foot * 1.2);
-	float joint = smoothstep(0.004, ramp, edge);
-	joint = mix(1.0, joint, min(0.026 / ramp, 1.0));
-	float variation = fract(sin(dot(floor(brick), vec2(78.3, 27.1))) * 1735.2);
-	float grain = dot(texture(worn_stone, p * 0.42).rgb, vec3(0.3, 0.55, 0.15));
-	vec3 stone = mix(vec3(0.21, 0.23, 0.23), vec3(0.43, 0.40, 0.33), variation * 0.7 + 0.13);
-	stone *= 0.87 + 0.70 * grain;
-	float side = abs(p.y - 0.35);
-	vec3 color = stone * mix(0.48, 1.0, joint);
+	float ramp = max(0.028, foot * 1.2);
+	float joint = smoothstep(0.005, ramp, edge);
+	joint = mix(1.0, joint, min(0.028 / ramp, 1.0));
+	float variation = fract(sin(dot(floor(brick), vec2(41.7, 73.9))) * 1573.1);
+	float grain = dot(texture(worn_stone, p * 0.36).rgb, vec3(0.3, 0.55, 0.15));
+	// Large slate flags are mottled at three scales; polished edges pick up the window light.
+	float cloud = dot(texture(worn_stone, p * 0.073).rgb, vec3(0.30,0.55,0.15));
+	float fleck = texture(worn_stone, p*1.35).g;
+	float weather = 0.46*rubble(p*0.7)+0.32*rubble(p*2.6)+0.22*rubble(p*9.7);
+	float vein = rubble(p*0.64 + rubble(p*2.3)*0.26);
+	float fracture = 1.0-smoothstep(0.005,0.024+foot*0.14,abs(vein-0.47));
+	float chip = smoothstep(0.60,0.80,weather)*0.15;
+	vec3 stone = mix(vec3(0.059,0.067,0.081),vec3(0.135,0.14,0.149),variation);
+	stone *= (0.56+weather*0.90+0.14*grain);
+	vec3 color = mix(stone, vec3(0.40,0.372,0.325), chip);
+	color *= mix(0.60,1.0,joint)*(1.0-0.24*fracture);
+	color += vec3(0.075,0.070,0.060)*(1.0-smoothstep(0.01,0.055,abs(edge-0.047)))*weather;
 	if (!graybox) {
-		// Dark serpentine and aged brass inset into the limestone processional way.
-		float edging = band(side - 1.17, 0.15, foot);
-		color = mix(color, vec3(0.065, 0.095, 0.096), edging * 0.9);
-		float brass = max(band(side - 1.045, 0.016, foot), band(side - 1.295, 0.018, foot));
-		vec2 repeat_pos = vec2(mod(p.x + 0.3, 0.6) - 0.3, side - 1.17);
-		brass = max(brass, band(abs(repeat_pos.x) * 0.55 + abs(repeat_pos.y) - 0.079, 0.012, foot));
-		vec2 seal = p - vec2(3.6, 0.35);
-		float r = length(seal);
-		float rings = max(band(r - 0.81, 0.020, foot), band(r - 0.9, 0.012, foot));
-		float a = atan(seal.y, seal.x);
-		float star = 0.60 * (0.27 + 0.73 * pow(abs(cos(a * 4.0)), 4.0));
-		brass = max(brass, max(rings, band(r - star, 0.021, foot)));
-		color = mix(color, vec3(0.48, 0.31, 0.13), brass);
-		// Pools of window colour break up the arcades along the walk.
-		vec2 glass = vec2(mod(p.x - p.y * 0.48 + 2.1, 4.2) - 2.1, p.y + 2.0);
-		float wash = exp(-glass.x * glass.x * 0.95 - glass.y * glass.y * 0.15);
-		float tracery = abs(fract((glass.x + 0.2 * glass.y) * 1.75) - 0.5);
-		float panes = smoothstep(0.018, 0.095, tracery);
-		float hue = 0.5 + 0.5 * sin(glass.x * 3.8);
-		color += wash * mix(vec3(0.024, 0.07, 0.084), vec3(0.15, 0.06, 0.028), hue) * panes;
-		// The walkable hall sits between cooler outer galleries.
-		color *= mix(1.0, 0.47, smoothstep(4.7, 6.3, abs(p.y)));
+		float r = length(p);
+		float a = atan(p.y,p.x+0.00001);
+		float axis = band(abs(p.x)-3.85,0.07,foot) * smoothstep(7.15,7.45,r);
+		float outer = max(band(r-6.63,0.055,foot),band(r-7.17,0.082,foot));
+		float inner = max(band(r-2.12,0.062,foot),band(r-2.37,0.035,foot));
+		// Laurel leaves are cut in pairs from pale stone; worn joints divide the tesserae.
+		float phase = fract(a*42.0/6.2831853);
+		float leaf = abs((r-6.89) - (phase-0.5)*0.36) + abs(phase-0.5)*0.38;
+		float laurel = 1.0-smoothstep(0.145,0.19,leaf);
+		float worn = 0.63 + 0.36*sin(a*3.0+0.4)*sin(a*7.0-0.3);
+		float inlay = max(max(inner,axis),max(outer,laurel)*worn);
+		float gaps = smoothstep(0.02,0.13,abs(fract(a*144.0/6.2831853)-0.5));
+		color = mix(color,vec3(0.49,0.425,0.31)*(0.62+grain*0.65),inlay*(0.82+0.18*gaps));
+		float inner_aisle = 1.0-smoothstep(8.4,10.5,abs(p.x));
+		color *= mix(0.81,1.0,inner_aisle);
+		color += vec3(0.04,0.032,0.015)*band(abs(p.x)-13.4,0.11,foot);
 	}
+	NORMAL_MAP = normalize(vec3((grain-cloud)*0.18,(fleck-grain)*0.18,1.0))*0.5+0.5;
 	ALBEDO = color;
 	ROUGHNESS = 0.84;
 }
