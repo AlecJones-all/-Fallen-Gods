@@ -123,13 +123,22 @@ func _build_shots() -> Array:
 	# 挥砍中段
 	out.append({"name": "wear_sword_swing", "weapon": "sword", "clip": "attack_blade", "t": 0.35,
 		"yaw": 40.0, "pitch": -20.0, "size": 2.40, "cap": "长剑 · attack_blade 0.35s"})
-	out.append({"name": "wear_axe_swing", "weapon": "axe", "clip": "attack_blade", "t": 0.35,
-		"yaw": 40.0, "pitch": -20.0, "size": 2.40, "cap": "斧 · attack_blade 0.35s"})
+	for ft in [0.10, 0.30, 0.50]:
+		out.append({"name": "wear_axe_swing_%02d" % int(ft * 100), "weapon": "axe", "clip": "attack_axe", "t": ft,
+			"yaw": 40.0, "pitch": -20.0, "size": 2.40, "cap": "斧 · attack_axe t=%.2fs" % ft})
 	# 手部特写（读"握把到底在不在拳心"）
 	for w in ["sword", "xbow", "axe"]:
 		out.append({"name": "wear_%s_hand" % w, "weapon": w, "clip": "idle" if w != "xbow" else "aim_xbow",
 			"t": 0.6 if w != "xbow" else 0.0, "yaw": 25.0, "pitch": -12.0, "size": 0.90,
 			"cap": "%s 握持特写" % w, "hand": true})
+	# 烬纹三档（只对剑）
+	for spec in [[0.0, "off"], [0.18, "low"], [0.28, "mid"]]:
+		out.append({"name": "ember_%s" % spec[1], "weapon": "sword", "clip": "idle", "t": 0.6,
+			"yaw": 28.0, "pitch": -18.0, "size": 2.10, "ember": float(spec[0]),
+			"cap": "长剑 烬纹 emission = %.2f" % float(spec[0])})
+	out.append({"name": "ember_game_mid", "weapon": "sword", "clip": "idle", "t": 0.6,
+		"yaw": 45.0, "pitch": -38.0, "size": 17.0, "ember": 0.35,
+		"cap": "实机俯角 ortho 17 · 烬纹 0.35"})
 	# 实机俯角（ortho 17 / 38°）
 	out.append({"name": "wear_game_sword", "weapon": "sword", "clip": "idle", "t": 0.6,
 		"yaw": 45.0, "pitch": -38.0, "size": 17.0, "cap": "实机俯角 ortho 17 · 长剑"})
@@ -163,6 +172,11 @@ func _apply(s: Dictionary) -> void:
 			dot.material_override = mat
 			muzzle.add_child(dot)
 		dot.visible = w == "xbow"
+
+	if s.has("ember"):
+		var prop := _sword.find_child("Sword", true, false)
+		if prop != null:
+			prop.set("ember_energy", float(s["ember"]))
 
 	var clip := String(s["clip"])
 	if _ap.has_animation(clip):

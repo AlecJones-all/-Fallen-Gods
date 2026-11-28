@@ -32,7 +32,7 @@ func _run() -> void:
 
 	var ap: AnimationPlayer = root.find_child("AnimationPlayer", true, false)
 	var clips: Array = ap.get_animation_list() if ap != null else []
-	_chk("动画片段 = 10（含合并的 aim_walk）", clips.size() == 10, str(clips.size()))
+	_chk("动画片段 = 12（含 aim_walk / attack_axe / charge_hold_axe）", clips.size() == 12, str(clips.size()))
 	_chk("idle 仍在", clips.has("idle"), "")
 	_chk("attack_blade 仍在", clips.has("attack_blade"), "")
 	_chk("剑 Cube_009 存在", root.find_child("Cube_009", true, false) != null, "")
@@ -137,7 +137,7 @@ func _run() -> void:
 	_chk("player 里能找到弩", p.find_child("Crossbow", true, false) != null, "")
 	_chk("player 里能找到斧", p.find_child("Axe", true, false) != null, "")
 	var pap: AnimationPlayer = p.find_child("AnimationPlayer", true, false)
-	_chk("player 动画 10 段", pap.get_animation_list().size() == 10, str(pap.get_animation_list().size()))
+	_chk("player 动画 12 段", pap.get_animation_list().size() == 12, str(pap.get_animation_list().size()))
 
 	print("\n===== 结果 =====")
 	print("失败项 = ", _fail)

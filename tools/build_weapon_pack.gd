@@ -21,6 +21,13 @@ const AXE_GLB := "res://assets/art/weapons/one_handed_axe-游戏.glb"
 ## name -> [glb, 缩放, 握点(模型空间), 旋转(度)]
 ## 旋转由 tools/calibrate_weapons.gd 解出（"局部 +Y 朝上、+Z 朝角色前方"）；
 ## 握点是"手心应该落在模型的哪个点"，装配时换算成 position = -R · (grip · scale)。
+## 烬纹自发光强度（0 = 关）。只开在剑上：旧剑的绿色辉光曾是暗场里的视觉锚点
+const EMBER := {
+	"Sword": 0.20,
+	"Crossbow": 0.0,
+	"Axe": 0.0,
+}
+
 const PACK := {
 	"Sword": [SWORD_GLB, 1.00, Vector3(0, 0.09, 0), Vector3(-21.46, -73.47, -105.93)],
 	"Crossbow": [XBOW_GLB, 0.4886, Vector3(0, -0.01, -0.05), Vector3(0.04, -0.03, 168.62)],
@@ -113,6 +120,7 @@ func _fill(parent: Node3D, node_name: String, owner_root: Node) -> void:
 	prop.set_script(load(PROP_SCRIPT))
 	prop.set("glb_path", String(spec[0]))
 	prop.set("model_scale", float(spec[1]))
+	prop.set("ember_energy", float(EMBER.get(key, 0.0)))
 	prop.rotation_degrees = spec[3]
 	# 手心落在握点上：把握点从模型空间转到挂点空间再反向平移
 	prop.position = -(prop.basis * (Vector3(spec[2]) * float(spec[1])))

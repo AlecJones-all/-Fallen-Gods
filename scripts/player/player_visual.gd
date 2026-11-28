@@ -7,6 +7,7 @@ const CLIP_WALK := "walk"
 const CLIP_RUN := "run"
 const CLIP_STRAFE := "strafe"
 const CLIP_ATTACK_BLADE := "attack_blade"
+const CLIP_ATTACK_AXE := "attack_axe"
 const CLIP_FIRE_XBOW := "fire_xbow"
 const CLIP_AIM_XBOW := "aim_xbow"
 const CLIP_AIM_WALK := "aim_walk"
@@ -91,7 +92,7 @@ func _process(delta: float) -> void:
 
 	# 长剑：按下即挥；弩的后坐由 fired 信号驱动（连发才有动画）
 	if _weapon != WEAPON_CROSSBOW and _attack_pressed():
-		_play_one_shot(CLIP_ATTACK_BLADE)
+		_play_one_shot(_attack_clip())
 		return
 
 	var v := _body.velocity
@@ -118,6 +119,13 @@ func _process(delta: float) -> void:
 
 	_play(want)
 	_anim.speed_scale = lerpf(_anim.speed_scale, scale, 1.0 - exp(-8.0 * delta))
+
+
+## 近战用哪段：斧有自己的 attack_axe（0.65s），剑仍用 attack_blade（0.60s）
+func _attack_clip() -> String:
+	if _weapon == WEAPON_AXE and _anim.has_animation(CLIP_ATTACK_AXE):
+		return CLIP_ATTACK_AXE
+	return CLIP_ATTACK_BLADE
 
 
 ## 是否处于瞄准态：拿弩 + (按住攻击 或 刚开过火)

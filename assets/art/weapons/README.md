@@ -41,6 +41,8 @@ python tools/repack_glb_tex.py assets/art/weapons/连弩-游戏.glb assets/art/w
 - `scripts/player/weapon_prop.gd`：一个壳，负责"读哪个 GLB、缩多少"。
 - `tools/build_weapon_pack.gd`：往 `rogue_knight_v2.tscn` 里打补丁（自动备份到 `dist/_backup/`）。参数集中在文件顶部的 `PACK` 表。
 - `tools/calibrate_weapons.gd`：解出"局部 +Y 朝上、+Z 朝前方"的握持旋转，结果抄回 `PACK`。
+- `tools/merge_clips.gd`：从动画包合入 `attack_axe` / `charge_hold_axe`。
+- 烬纹自发光由 `EMBER` 表控制（剑 0.20，其余 0）；改数重跑 `build_weapon_pack.gd` 即生效。
 
 握点补偿的算法：`position = -R · (grip · scale)`，`grip` 是"手心应落在模型空间的哪一点"。
 
