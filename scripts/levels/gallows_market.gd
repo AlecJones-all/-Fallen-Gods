@@ -22,6 +22,8 @@ const MODEL_STALL := MODEL_DIR + "木制摊位-游戏.glb"
 const MODEL_CAGE := MODEL_DIR + "铁笼骷髅-游戏.glb"
 const MODEL_NEEDLE := MODEL_DIR + "空心针-游戏.glb"
 const MODEL_SAM := "res://art/characters/疫医_萨姆/疫医萨姆.glb"
+const MODEL_HUT := "res://art/environments/苔石小屋/苔石小屋-游戏.glb"
+const MODEL_TOWER := "res://art/environments/石瞭望塔/石瞭望塔-游戏.glb"
 
 const HALF_W := 17.0
 const Z_GATE := 22.0
@@ -419,23 +421,20 @@ func _backyard() -> void:
 
 
 func _backdrop() -> void:
-	# 远景屋排剪影（雾里只读体量）+ 幡杆 + 草垛
-	var shacks: Array = [
-		[Vector3(-20.8, 0, 17), Vector3(6, 6.5, 7), 3.0],
-		[Vector3(-20.8, 0, 8), Vector3(5, 5.8, 6), -2.0],
-		[Vector3(-20.8, 0, -1), Vector3(6, 7.0, 8), 2.0],
-		[Vector3(-20.8, 0, -10), Vector3(5.5, 6.2, 7), -3.0],
-		[Vector3(-20.8, 0, -18), Vector3(4.5, 5.5, 6), 2.0],
-		[Vector3(-7, 0, -25.6), Vector3(6, 6.8, 5), -2.0],
-		[Vector3(1.5, 0, -25.6), Vector3(6.5, 7.2, 5), 2.0],
-		[Vector3(9, 0, -25.6), Vector3(5, 5.6, 5), -3.0],
+	# 远景剪影：CC-BY 石件（苔石小屋/石瞭望塔，署名见 art/environments/README.md）
+	# 压 -X 与 -Z 两排，雾里读体量；塔居 -X 排正中当 8m 地标。幡杆插缝。
+	var huts: Array = [
+		[Vector3(-20.5, 0, 16), -0.10, 1.05],
+		[Vector3(-20.5, 0, 7.5), 0.06, 0.95],
+		[Vector3(-20.5, 0, -9), 0.12, 1.08],
+		[Vector3(-20.5, 0, -18), -0.06, 1.0],
+		[Vector3(-7, 0, -25.5), 0.08, 1.06],
+		[Vector3(1.5, 0, -25.5), -0.12, 0.94],
+		[Vector3(9, 0, -25.5), 0.05, 1.02],
 	]
-	for shack: Array in shacks:
-		var at: Vector3 = shack[0]
-		var size: Vector3 = shack[1]
-		_piece("box", "timber_dark", at, size, deg_to_rad(shack[2]))
-		_piece("box", "coal", at + Vector3(0, size.y * 0.5 + 0.22, 0),
-			size + Vector3(0.8, 0.45, 0.8), deg_to_rad(shack[2]))
+	for hut: Array in huts:
+		Glb.place(self, MODEL_HUT, hut[0], rad_to_deg(hut[1]), hut[2])
+	Glb.place(self, MODEL_TOWER, Vector3(-21, 0, -2.5), 12.0, 1.0)
 	_banner(Vector3(-16.15, 0, 16), 0.0)
 	_banner(Vector3(-16.15, 0, 4), 0.0)
 	_banner(Vector3(-16.15, 0, -6), 0.0)
