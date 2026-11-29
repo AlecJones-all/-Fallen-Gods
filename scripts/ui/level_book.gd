@@ -20,7 +20,7 @@ static var locks: Array[int] = []
 const LEVELS := [
 	{ "name": "焚村", "scene": "" },
 	{ "name": "什一税道", "scene": "res://scenes/levels/tithe_gate_graybox.tscn" },
-	{ "name": "绞架市集", "scene": "" },
+	{ "name": "绞架市集", "scene": "res://scenes/levels/gallows_market.tscn" },
 	{ "name": "白洗礼拜堂", "scene": "res://scenes/levels/whitewash_chapel.tscn" },
 	{ "name": "沉没大教堂", "scene": "" },
 	{ "name": "根须阶梯", "scene": "res://scenes/levels/root_stair.tscn" },
