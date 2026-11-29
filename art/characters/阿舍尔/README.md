@@ -1,6 +1,6 @@
 # 阿舍尔
 
-> **状态**：新版造型已定稿，以带贴图的 `阿舍尔.glb` 为主稿。`rogue_knight_v2` 仍在玩家场景使用，待新版游戏模型接入后退役。  
+> **状态**：新版阿舍尔已绑定并接入共享玩家场景。运行资源为 `scenes/player/asher.scn`，包含 36 骨、玩家动作库及长剑、连弩、斧挂点。
 > **职务**：烬裔 · 可玩身份一（主角）  
 > **剧情节点**：01
 
@@ -12,6 +12,13 @@
 |---|---|---|---|---|---|
 | `阿舍尔.glb` | 68.5 MB | 1,762,688 | — | — | 3 |
 | `阿舍尔-untextured.glb` | 40.3 MB | 1,762,688 | — | — | 0 |
+| `阿舍尔-游戏候选.glb` | 17.5 MB | 25,554 | —（烘焙输入） | — | 3 |
+
+`阿舍尔-游戏候选.glb`：2026-11-29 由 `阿舍尔.glb` 经 gltfpack 1.3 减面（比例 0.0145，`-noq` 无量化保证 Godot 兼容），贴图原样保留；已改脚底原点（bbox Y 0→1.90）。姿势为约 30° A-pose、Y-up，符合 Mixamo 自动绑定要求。上传件见 `dist/mixamo_upload/asher_mixamo_upload.zip`（git 忽略，可由 `tools/obj_from_glb.py` 重新生成）。Godot 运行时 GLTF 解析实测通过（`tools/_p0_probe.gd`）。
+
+## 游戏装配
+
+`tools/build_asher_player.gd` 从减面模型烘焙蒙皮，复用战斗骨架、动画和三件武器的游戏版。重新构建可在项目根目录执行 `godot --headless --path . --script res://tools/build_asher_player.gd`。共享玩家场景直接实例化烘焙产物。
 
 ## 设定板
 

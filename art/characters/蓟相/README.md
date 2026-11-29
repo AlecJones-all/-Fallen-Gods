@@ -15,6 +15,7 @@
 ## 导入与制作提示
 
 - `蓟相.glb` 15,486 面、无骨骼，面数可用，缺绑定与动作。
+- 绑定进度（2026-11-29 P1 批次）：姿势实测 A-pose（手部横向约 0.16H，贴身）、Y-up、身高 1.90、中心原点（转换时已脚底归零）；Mixamo 上传件 `dist/mixamo_upload/jixiang_mixamo_upload.zip`（git 忽略，`tools/obj_from_glb.py` 可重新生成）；Godot 运行时解析通过。回件处理走 `tools/mixamo_pipeline.py`。盖章/收卷动作用 `button_pushing` + `banging_fist` 替代（见 `art/animations/README.md`）。
 - 材质沿用项目暗场等距镜头口径，导入后需在 `docs/03_风格改造方案.md` 的灯光条件下复验轮廓可读性。
 
 ## 来源与授权

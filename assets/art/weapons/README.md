@@ -1,6 +1,6 @@
 # 武器（阿舍尔 · 长剑 / 连弩 / 斧）
 
-> **状态**：三件均已接入玩家场景（`scenes/player/rogue_knight_v2.tscn`），可 1/2/3 键与滚轮切换。  
+> **状态**：三件游戏版均由阿舍尔装配（`scenes/player/asher.scn`），经共享玩家场景进入各关卡，可 1/2/3 键与滚轮切换。
 > **口径**：Meshy 生成的高模只留本地，入库的是 `-游戏` 减面版；贴图统一 1024 PNG。
 
 ---
@@ -39,7 +39,7 @@ python tools/repack_glb_tex.py assets/art/weapons/连弩-游戏.glb assets/art/w
 武器是运行时载入的（本机编辑器导入队列不工作，不依赖 `.import`）：
 
 - `scripts/player/weapon_prop.gd`：一个壳，负责"读哪个 GLB、缩多少"。
-- `tools/build_weapon_pack.gd`：往 `rogue_knight_v2.tscn` 里打补丁（自动备份到 `dist/_backup/`）。参数集中在文件顶部的 `PACK` 表。
+- `tools/build_weapon_pack.gd`：更新骨架模板 `rogue_knight_v2.tscn` 的挂件，之后运行 `tools/build_asher_player.gd` 重建阿舍尔装配（自动备份到 `dist/_backup/`）。参数集中在文件顶部的 `PACK` 表。
 - `tools/calibrate_weapons.gd`：解出"局部 +Y 朝上、+Z 朝前方"的握持旋转，结果抄回 `PACK`。
 - `tools/merge_clips.gd`：从动画包合入 `attack_axe` / `charge_hold_axe`。
 - 烬纹自发光由 `EMBER` 表控制（剑 0.20，其余 0）；改数重跑 `build_weapon_pack.gd` 即生效。
