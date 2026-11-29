@@ -1,7 +1,7 @@
 [gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
-[ext_resource type="PackedScene" path="res://scenes/player/rogue_knight_v2.tscn" id="2_rogue_knight"]
+[ext_resource type="PackedScene" path="res://scenes/player/asher.scn" id="2_asher"]
 [ext_resource type="Script" path="res://scripts/player/player_visual.gd" id="3_visual"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
@@ -82,8 +82,7 @@ cast_shadow = 0
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, -1.08, 0)
 script = ExtResource("3_visual")
 
-[node name="RogueKnight" parent="FacingWedge/Visual" instance=ExtResource("2_rogue_knight")]
-transform = Transform3D(0.84320982, 0, 0, 0, 0.84320982, 0, 0, 0, 0.84320982, 0, 0, 0)
+[node name="Asher" parent="FacingWedge/Visual" instance=ExtResource("2_asher")]
 
 [node name="AimMarker" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)

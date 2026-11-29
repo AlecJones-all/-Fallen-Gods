@@ -53,6 +53,8 @@ func _run() -> void:
 		enemy.queue_free()
 		await create_timer(0.1).timeout
 
+	await _check_wave_override(enemy_scene)
+
 	print("")
 	if _fails.is_empty():
 		print("ALL PASS")
@@ -60,3 +62,26 @@ func _run() -> void:
 	else:
 		print("FAILURES: ", _fails)
 		quit(1)
+
+func _check_wave_override(enemy_scene: PackedScene) -> void:
+	const WOLF := "res://art/environments/髓林/食梦狼.glb"
+	var enemy := enemy_scene.instantiate() as Node3D
+	enemy.call(&"configure", &"grunt", 7, Vector3.ZERO)
+	enemy.call(&"set_visual", WOLF)
+	root.add_child(enemy)
+	var visual: Node3D = enemy.get("_visual_node")
+	_check(visual != null and enemy.get("_visual_path") == WOLF, "入树前指定的狼外观生效")
+	enemy.call(&"configure", &"shooter", 7, Vector3.ZERO)
+	_check(visual == enemy.get("_visual_node"), "重复配置保留关卡模型实例")
+	var animator := enemy.get("_anim_player") as AnimationPlayer
+	if animator != null:
+		var expected := {&"idle": "Wolf|Wolf_Stand", &"walk": "Wolf|Wolf_Run", &"attack": "Wolf|Wolf_Attack", &"death": "Wolf|Wolf_Death"}
+		for action in expected:
+			enemy.call(&"_play_anim", action)
+			_check(animator.current_animation == expected[action], "狼动作 %s 已映射" % action)
+	_check(animator != null, "狼动画控制器存在")
+	enemy.call(&"set_visual", "")
+	_check(enemy.get("_visual_path") == enemy.get("_model_path"), "清除覆盖后使用当前兵种模型")
+	_check(not visual.is_inside_tree(), "旧模型已从画面移除")
+	enemy.queue_free()
+	await process_frame

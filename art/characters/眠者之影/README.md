@@ -15,6 +15,8 @@
 ## 导入与制作提示
 
 - `眠者之影.glb` 41,955 面、无骨骼，面数可用，缺绑定与动作。
+- 结构（2026-11-29 实测）：41 个子网格 = 19 层 `Charcoal_N`（本体炭块）+ 19 层 `Haze_N`（雾壳）自头至脚堆叠 + 3 块 `Suspended_soot`（悬浮烟灰）；人形剪影，脚底原点（Y 0→1.87），Y-up；现有 1 段动画是 41 通道 morph weights（`Veil_Impact_Unravel` 消散效果），非骨骼动画。
+- 绑定方案（P1 批次）：已生成 Mixamo 试绑上传件 `dist/mixamo_upload/sleepers_shadow_mixamo_upload.zip`（git 忽略）。回件后若蒙皮质量可用则直接接 `怪物_僵尸系` 动作；若碎块绑定失败，后备路线已实现为 `tools/rig_from_mixamo_template.py`（从 `怪物_僵尸系` FBX 克隆 Mixamo 标准骨架 + 高斯平滑权重，支持多碎块网格，morph 消散动画在两方案下均保留；苏醒之心已用同工具验证通过）。回件处理走 `tools/mixamo_pipeline.py`。
 - 材质沿用项目暗场等距镜头口径，导入后需在 `docs/03_风格改造方案.md` 的灯光条件下复验轮廓可读性。
 
 ## 来源与授权

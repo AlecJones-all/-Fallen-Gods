@@ -21,6 +21,7 @@
 ## 导入与制作提示
 
 - `绣工.glb` 15,388 面、无骨骼，面数可用，缺绑定与动作。
+- 绑定进度（2026-11-29 P2 批次）：姿势实测 A-pose（手部横向约 0.18H）、Y-up、身高 1.89、中心原点（转换时已脚底归零）；Mixamo 上传件 `dist/mixamo_upload/embroiderer_mixamo_upload.zip`（git 忽略，`tools/obj_from_glb.py` 可重新生成）；Godot 运行时解析通过。回件处理走 `tools/mixamo_pipeline.py`，读账簿/登记/收针接 `Boss_剧情动作` 的 `looking_through_files_low / writing / pick_up_item`（README 定位为萨姆）。
 - 材质沿用项目暗场等距镜头口径，导入后需在 `docs/03_风格改造方案.md` 的灯光条件下复验轮廓可读性。
 
 ## 来源与授权

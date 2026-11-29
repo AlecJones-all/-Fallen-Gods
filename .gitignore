@@ -71,3 +71,22 @@ assets/anim_src/*.jpg
 /assets/art/weapons/*_[0-9].jpg
 /assets/art/weapons/*_[0-9].png
 /assets/art/weapons/*_Image_[0-9].png
+
+# Character source models and texture copies. Only the playable / candidate
+# build ships; high-poly sources stay local. The per-model texture files are
+# redundant as well: every GLB embeds its images (`bufferView`, no external
+# uri), so a clone renders textured without them.
+/art/characters/**/*-高模源.glb
+/art/characters/**/*-untextured.glb
+/art/characters/**/*_texture_0*.png
+/art/characters/**/*_metallic_roughness.png
+/art/characters/**/*_normal.png
+/art/characters/**/*_albedo.png
+/art/characters/**/*_[0-9].jpg
+/art/characters/**/*_[0-9].png
+
+# Same shape-based rule for level props exported from Meshy.
+/art/environments/**/*_[0-9].jpg
+/art/environments/**/*_[0-9].png
+/assets/art/levels/**/*_[0-9].jpg
+/assets/art/levels/**/*_[0-9].png
