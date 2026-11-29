@@ -68,6 +68,8 @@ var _damage: float = 10.0
 var _radius: float = 0.45
 var _height: float = 1.7
 var _knockback_resist: float = 0.0
+## 场景级节奏（心跳、闸门）用的速度倍率；默认 1.0，不影响其它关卡。
+var _speed_mult: float = 1.0
 
 var _affix: StringName = &""
 var _affix_data: Dictionary = {}
@@ -127,6 +129,8 @@ func configure(kind: StringName, floor_number: int, spawn_position: Vector3) -> 
 		_read_tuning()
 		_current_hp = _max_hp
 		_apply_geometry()
+		_apply_visual()
+		_apply_default_visual()
 
 
 func apply_affix(affix: StringName) -> void:
@@ -143,6 +147,173 @@ func apply_affix(affix: StringName) -> void:
 		_current_hp = _max_hp
 		_apply_geometry()
 		_update_appearance()
+
+
+## 0.0 以上；1.0 是正常速度。心跳期由 EncounterRunner 统一推高。
+func set_speed_multiplier(value: float) -> void:
+	_speed_mult = maxf(value, 0.0)
+
+
+# —— 模型外观（第 9 关起）：波次可用 "visuals" 指定 GLB，替换灰盒胶囊 ——
+# 碰撞、AI、受击、死亡全部不变；胶囊与眼睛隐藏，蓄力圈/瞄准线保留。
+# GLB 由 glb_scene 运行时直读并按路径缓存底模，每次出生只 duplicate 一份。
+
+const GlbScene := preload("res://scripts/art/glb_scene.gd")
+static var _visual_cache: Dictionary = {}
+
+var _visual_path := ""
+var _visual_node: Node3D
+var _visual_scale := 1.0
+var _model_path := ""
+var _anim_player: AnimationPlayer
+var _attack_anim_len := 0.0
+var _current_anim: StringName = &""
+var _hit_hold := 0.0
+
+## 循环片段名单；attack/hit/death 为单次播放，由状态机接管
+const LOOP_CLIPS: Array[String] = ["idle", "walk", "run"]
+
+
+func set_visual(path: String) -> void:
+	if path.is_empty() or path == _visual_path:
+		return
+	_visual_path = path
+	if is_node_ready():
+		_apply_visual()
+
+
+func _apply_visual() -> void:
+	if _visual_node != null:
+		_visual_node.queue_free()
+		_visual_node = null
+	_anim_player = null
+	_attack_anim_len = 0.0
+	_current_anim = &""
+	if _visual_path.is_empty() or _model == null:
+		return
+	var src := _visual_base(_visual_path)
+	if src == null:
+		return
+	var inst := src.duplicate() as Node3D
+	if inst == null:
+		return
+	_visual_node = inst
+	_model.add_child(inst)
+	# 用实测 AABB 把模型缩放到灰盒身高、脚底落到地面（GLB 原点约定不一）
+	var aabb := _merged_aabb(inst)
+	if aabb.size.y > 0.01:
+		_visual_scale = minf(_height / aabb.size.y, 2.6)
+		inst.scale = Vector3.ONE * _visual_scale
+		inst.position.y = -aabb.position.y * _visual_scale
+	# Mixamo/GLB 模型面朝 +Z，而节点 look_at 以 -Z 对准目标，转半圈对齐
+	inst.rotation = Vector3(0.0, PI, 0.0)
+	if _body_mesh != null:
+		_body_mesh.visible = false
+	if _eye != null:
+		_eye.visible = false
+	_capture_anim(inst)
+	_play_anim(&"idle")
+
+
+func _apply_default_visual() -> void:
+	## 波次没指定 visuals 时，回退到 tuning.json 里 per-kind 的 "model"。
+	## _ready 先按默认 kind 挂过一次，晚到的 configure 换 kind 时要能覆盖。
+	if _model_path.is_empty() or _model_path == _visual_path:
+		return
+	_visual_path = _model_path
+	_apply_visual()
+
+
+static func _visual_base(path: String) -> Node3D:
+	if _visual_cache.has(path) and is_instance_valid(_visual_cache[path]):
+		return _visual_cache[path]
+	var node := GlbScene.load_node(path)
+	if node == null:
+		return null
+	_visual_cache[path] = node
+	return node
+
+
+func _merged_aabb(node: Node3D) -> AABB:
+	var merged := AABB()
+	var first := true
+	var stack: Array[Node] = [node]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		for c in n.get_children():
+			stack.append(c)
+		if n is MeshInstance3D:
+			var mi := n as MeshInstance3D
+			var world := _visual_relative(mi, node) * mi.get_aabb()
+			if first:
+				merged = world
+				first = false
+			else:
+				merged = merged.merge(world)
+	return merged
+
+
+func _visual_relative(n: Node3D, root: Node3D) -> Transform3D:
+	var xf := Transform3D()
+	var cur: Node = n
+	while cur != null and cur != root:
+		if cur is Node3D:
+			xf = (cur as Node3D).transform * xf
+		cur = cur.get_parent()
+	return xf
+
+
+## 底模自带 AnimationPlayer（本管线产出的 GLB 含 idle/walk/run/attack/hit/death）：
+## 循环片段置 LOOP，其余交给 _update_model_anim 状态机。
+func _capture_anim(inst: Node3D) -> void:
+	_anim_player = null
+	for found in inst.find_children("*", "AnimationPlayer", true, false):
+		_anim_player = found as AnimationPlayer
+		break
+	if _anim_player == null:
+		return
+	var names := _anim_player.get_animation_list()
+	for clip in LOOP_CLIPS:
+		if names.has(clip):
+			var anim := _anim_player.get_animation(clip)
+			if anim != null:
+				anim.loop_mode = Animation.LOOP_LINEAR
+	if names.has("attack"):
+		var attack := _anim_player.get_animation("attack")
+		_attack_anim_len = attack.length if attack != null else 0.0
+
+
+func _play_anim(anim: StringName, speed := 1.0) -> void:
+	if _anim_player == null:
+		return
+	if not _anim_player.has_animation(String(anim)):
+		return
+	if _current_anim == anim and _anim_player.is_playing():
+		return
+	_anim_player.speed_scale = speed
+	_anim_player.play(String(anim))
+	_current_anim = anim
+
+
+## 移动播 walk/run（随速度），攻蓄与恢复期播 attack（速度对齐前摇+小缓冲），idle 兜底
+func _update_model_anim(delta: float) -> void:
+	if _dead or _anim_player == null:
+		return
+	_hit_hold = maxf(_hit_hold - delta, 0.0)
+	match _state:
+		State.WINDUP, State.RECOVER:
+			_play_anim(&"attack", clampf(
+				_attack_anim_len / maxf(_windup_sec + 0.2, 0.1), 1.0, 4.0))
+		State.MOVE:
+			if _hit_hold > 0.0:
+				_play_anim(&"hit")
+				return
+			var planar := Vector2(velocity.x, velocity.z).length()
+			if planar > 0.4:
+				var moving_clip: StringName = &"run" if planar > 3.4 else &"walk"
+				_play_anim(moving_clip, clampf(_speed * _speed_mult / 3.0, 0.7, 1.5))
+			else:
+				_play_anim(&"idle")
 
 
 func get_affix() -> StringName:
@@ -173,6 +344,7 @@ func take_damage(amount: float, knockback_dir: Vector3 = Vector3.ZERO,
 	var applied := amount * _damage_taken_mult
 	_current_hp = maxf(_current_hp - applied, 0.0)
 	_flash_left = FLASH_SEC
+	_hit_hold = 0.25
 	Juice.damage_number(global_position + Vector3.UP * _height * 0.9, applied,
 		DAMAGE_NUMBER_COLOR)
 	var hit_position := global_position + Vector3.UP * _height * 0.6
@@ -202,6 +374,8 @@ func _ready() -> void:
 	_current_hp = _max_hp
 	_build_visuals()
 	_apply_geometry()
+	_apply_visual()
+	_apply_default_visual()
 
 
 func _physics_process(delta: float) -> void:
@@ -233,6 +407,7 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
 	move_and_slide()
+	_update_model_anim(delta)
 	_update_appearance()
 
 
@@ -247,6 +422,7 @@ func _read_tuning() -> void:
 	_damage = float(block.get("damage", 10.0)) * damage_scale
 	_speed = float(block.get("speed", 3.2))
 	_radius = float(block.get("radius", 0.45))
+	_model_path = String(block.get("model", ""))
 	_height = float(block.get("height", 1.7))
 	_knockback_resist = float(block.get("knockback_resist", 0.0))
 
@@ -714,7 +890,7 @@ func _separation() -> Vector3:
 func _drive(desired: Vector3, delta: float) -> void:
 	var target := Vector3.ZERO
 	if desired.length_squared() > FLAT_EPSILON:
-		target = desired.normalized() * _speed
+		target = desired.normalized() * _speed * _speed_mult
 
 	var rate := ACCELERATION if target.length_squared() > FLAT_EPSILON else FRICTION
 	velocity.x = move_toward(velocity.x, target.x, rate * delta)
@@ -722,6 +898,10 @@ func _drive(desired: Vector3, delta: float) -> void:
 
 
 func _update_appearance() -> void:
+	if _visual_node != null:
+		# 模型外观：受击反馈用轻微缩放冲量代替胶囊发光（材质是共享资源，不能染色）
+		var punch := 1.0 + 0.10 * (_flash_left / FLASH_SEC if _flash_left > 0.0 else 0.0)
+		_visual_node.scale = Vector3.ONE * _visual_scale * punch
 	if _body_material == null:
 		return
 
@@ -747,6 +927,7 @@ func _die() -> void:
 	velocity = Vector3.ZERO
 	set_physics_process(false)
 	_cancel_windup()
+	_play_anim(&"death")
 	if _collision != null:
 		_collision.set_deferred("disabled", true)
 	set_deferred("collision_layer", 0)
