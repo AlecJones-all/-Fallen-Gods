@@ -246,7 +246,7 @@
 			"attack_cooldown": 1.1,
 			"radius": 0.45,
 			"height": 1.7,
-			"model": "res://art/characters/教会近战兵/教会近战兵.glb"
+			"model": "res://scenes/enemies/appearances/grunt.tscn"
 		},
 		"shooter": {
 			"hp": 30.0,
@@ -260,7 +260,7 @@
 			"projectile_speed": 13.0,
 			"radius": 0.4,
 			"height": 1.55,
-			"model": "res://art/characters/骷髅弓手/骷髅弓手.glb"
+			"model": "res://scenes/enemies/appearances/shooter.tscn"
 		},
 		"brute": {
 			"hp": 170.0,
@@ -274,7 +274,7 @@
 			"radius": 0.85,
 			"height": 2.4,
 			"knockback_resist": 0.75,
-			"model": "res://art/characters/重装处刑兵/重装处刑兵.glb"
+			"model": "res://scenes/enemies/appearances/brute.tscn"
 		},
 		"beast": {
 			"hp": 34.0,
@@ -287,7 +287,8 @@
 			"attack_cooldown": 1.2,
 			"radius": 0.45,
 			"height": 1.15,
-			"knockback_resist": 0.1
+			"knockback_resist": 0.1,
+			"model": "res://art/environments/髓林/食梦狼.glb"
 		},
 		"scaling": {
 			"hp_per_floor": 0.16,

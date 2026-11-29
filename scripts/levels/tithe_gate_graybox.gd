@@ -246,33 +246,25 @@ func _tone_actor() -> void:
 			mi.set_surface_override_material(i, mat)
 
 
-## 敌人压暗降饱和：只改 Body 的反照率，保留眼睛/预警圈的不发光可读性。
+## 税卡的局部色调只作用于这一波的模型实例。
 func _tone_enemy(enemy: Node3D) -> void:
-	for node: Node in enemy.find_children("*", "MeshInstance3D", true, false):
-		var mi := node as MeshInstance3D
-		if mi.mesh == null:
-			continue
-		var source: Material = mi.material_override
-		if source == null:
-			source = mi.get_active_material(0)
-		if not (source is StandardMaterial3D):
-			continue
-		var mat := source as StandardMaterial3D
-		if mat.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED:
-			continue
-		if mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
-			continue
-		var c := mat.albedo_color
-		var gray := (c.r + c.g + c.b) / 3.0
-		var toned := Color(
-			clampf(lerpf(c.r, gray, 0.55) * 0.55, 0.0, 1.0),
-			clampf(lerpf(c.g, gray, 0.55) * 0.55, 0.0, 1.0),
-			clampf(lerpf(c.b, gray, 0.55) * 0.55, 0.0, 1.0),
-			c.a)
-		mat.albedo_color = toned
-		mat.emission_enabled = false
-		if mi.name == "Body":
-			enemy.set("_base_albedo", toned)
+	var visual := enemy.get("_visual_node") as Node3D
+	if visual == null:
+		return
+	for node in visual.find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		for i in mesh.mesh.get_surface_count():
+			var source := mesh.get_active_material(i) as StandardMaterial3D
+			if source == null or source.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED:
+				continue
+			if source.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+				continue
+			var mat := source.duplicate() as StandardMaterial3D
+			var c := mat.albedo_color
+			var gray := (c.r + c.g + c.b) / 3.0
+			mat.albedo_color = c.lerp(Color(gray, gray, gray, c.a), 0.55).darkened(0.45)
+			mat.emission_enabled = false
+			mesh.set_surface_override_material(i, mat)
 
 
 ## P2 兼容：税卡是剧情节点，不是地牢楼层；隐藏新版 HUD 的楼层/目标块。

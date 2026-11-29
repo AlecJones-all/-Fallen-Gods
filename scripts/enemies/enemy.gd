@@ -1,7 +1,6 @@
 extends CharacterBody3D
 
-## Graybox enemy. Values and visuals are generated from data/tuning.json at
-## runtime, so scenes/enemies/enemy.tscn stays a bare CharacterBody3D root.
+## Shared combat controller. Encounters can override the model configured for a kind.
 
 signal died(enemy: Node)
 
@@ -130,7 +129,6 @@ func configure(kind: StringName, floor_number: int, spawn_position: Vector3) -> 
 		_current_hp = _max_hp
 		_apply_geometry()
 		_apply_visual()
-		_apply_default_visual()
 
 
 func apply_affix(affix: StringName) -> void:
@@ -154,84 +152,92 @@ func set_speed_multiplier(value: float) -> void:
 	_speed_mult = maxf(value, 0.0)
 
 
-# —— 模型外观（第 9 关起）：波次可用 "visuals" 指定 GLB，替换灰盒胶囊 ——
-# 碰撞、AI、受击、死亡全部不变；胶囊与眼睛隐藏，蓄力圈/瞄准线保留。
-# GLB 由 glb_scene 运行时直读并按路径缓存底模，每次出生只 duplicate 一份。
-
+# 关卡指定的外观优先于兵种默认模型。实例共享资源，各自播放动作。
 const GlbScene := preload("res://scripts/art/glb_scene.gd")
-static var _visual_cache: Dictionary = {}
+static var _visual_cache: Dictionary[String, PackedScene] = {}
+static var _bounds_cache: Dictionary[String, AABB] = {}
 
+var _visual_override := ""
 var _visual_path := ""
 var _visual_node: Node3D
 var _visual_scale := 1.0
 var _model_path := ""
 var _anim_player: AnimationPlayer
+var _clips: Dictionary[StringName, StringName] = {}
 var _attack_anim_len := 0.0
 var _current_anim: StringName = &""
 var _hit_hold := 0.0
 
 ## 循环片段名单；attack/hit/death 为单次播放，由状态机接管
+const CLIP_ALIASES := {
+	"wolf_stand": "idle", "wolf_run": "run", "wolf_attack": "attack",
+	"wolf_death": "death", "baselayer": "idle",
+}
 const LOOP_CLIPS: Array[String] = ["idle", "walk", "run"]
 
 
 func set_visual(path: String) -> void:
-	if path.is_empty() or path == _visual_path:
-		return
-	_visual_path = path
+	_visual_override = path
 	if is_node_ready():
 		_apply_visual()
 
 
 func _apply_visual() -> void:
-	if _visual_node != null:
-		_visual_node.queue_free()
-		_visual_node = null
-	_anim_player = null
-	_attack_anim_len = 0.0
-	_current_anim = &""
-	if _visual_path.is_empty() or _model == null:
+	var path := _visual_override if not _visual_override.is_empty() else _model_path
+	var scene := _visual_scene(path)
+	if scene == null and path != _model_path:
+		path = _model_path
+		scene = _visual_scene(path)
+	if scene == null:
 		return
-	var src := _visual_base(_visual_path)
-	if src == null:
-		return
-	var inst := src.duplicate() as Node3D
-	if inst == null:
-		return
-	_visual_node = inst
-	_model.add_child(inst)
-	# 用实测 AABB 把模型缩放到灰盒身高、脚底落到地面（GLB 原点约定不一）
-	var aabb := _merged_aabb(inst)
-	if aabb.size.y > 0.01:
-		_visual_scale = minf(_height / aabb.size.y, 2.6)
-		inst.scale = Vector3.ONE * _visual_scale
-		inst.position.y = -aabb.position.y * _visual_scale
-	# Mixamo/GLB 模型面朝 +Z，而节点 look_at 以 -Z 对准目标，转半圈对齐
-	inst.rotation = Vector3(0.0, PI, 0.0)
-	if _body_mesh != null:
-		_body_mesh.visible = false
-	if _eye != null:
-		_eye.visible = false
-	_capture_anim(inst)
-	_play_anim(&"idle")
+	if path != _visual_path or _visual_node == null:
+		var instance := scene.instantiate() as Node3D
+		if instance == null:
+			return
+		var pivot := Node3D.new()
+		pivot.name = "Appearance"
+		pivot.add_child(instance)
+		if not _bounds_cache.has(path):
+			_bounds_cache[path] = _merged_aabb(pivot)
+		if _visual_node != null:
+			_model.remove_child(_visual_node)
+			_visual_node.queue_free()
+		_visual_node = pivot
+		_visual_path = path
+		_model.add_child(pivot)
+		pivot.rotation.y = PI
+		_body_mesh.hide()
+		_eye.hide()
+		_attack_anim_len = 0.0
+		_current_anim = &""
+		_capture_anim(instance)
+		_play_anim(&"idle")
+	var bounds: AABB = _bounds_cache[_visual_path]
+	if bounds.size.y > 0.0001:
+		_visual_scale = _height / bounds.size.y
+		_visual_node.scale = Vector3.ONE * _visual_scale
+		_visual_node.position.y = -bounds.position.y * _visual_scale
 
 
-func _apply_default_visual() -> void:
-	## 波次没指定 visuals 时，回退到 tuning.json 里 per-kind 的 "model"。
-	## _ready 先按默认 kind 挂过一次，晚到的 configure 换 kind 时要能覆盖。
-	if _model_path.is_empty() or _model_path == _visual_path:
-		return
-	_visual_path = _model_path
-	_apply_visual()
-
-
-static func _visual_base(path: String) -> Node3D:
-	if _visual_cache.has(path) and is_instance_valid(_visual_cache[path]):
-		return _visual_cache[path]
-	var node := GlbScene.load_node(path)
-	if node == null:
+static func _visual_scene(path: String) -> PackedScene:
+	if path.is_empty():
 		return null
-	_visual_cache[path] = node
-	return node
+	if _visual_cache.has(path):
+		return _visual_cache[path]
+	var scene: PackedScene
+	if ResourceLoader.exists(path):
+		scene = ResourceLoader.load(path, "PackedScene") as PackedScene
+	if scene == null and path.get_extension() == "glb" and FileAccess.file_exists(path):
+		var source := GlbScene.load_node(path)
+		if source != null:
+			scene = PackedScene.new()
+			var result := scene.pack(source)
+			source.free()
+			if result != OK:
+				return null
+	if scene != null:
+		_visual_cache[path] = scene
+	return scene
 
 
 func _merged_aabb(node: Node3D) -> AABB:
@@ -244,13 +250,55 @@ func _merged_aabb(node: Node3D) -> AABB:
 			stack.append(c)
 		if n is MeshInstance3D:
 			var mi := n as MeshInstance3D
-			var world := _visual_relative(mi, node) * mi.get_aabb()
+			if mi.mesh == null:
+				continue
+			var world := _visual_relative(mi, node) * _mesh_rest_bounds(mi)
 			if first:
 				merged = world
 				first = false
 			else:
 				merged = merged.merge(world)
 	return merged
+
+
+# Skinned source vertices can be in centimetres or a rotated bind space.
+# Measure the visible body in its rest pose once per asset, including in headless runs.
+func _mesh_rest_bounds(instance: MeshInstance3D) -> AABB:
+	var skin := instance.skin
+	var skeleton := instance.get_node_or_null(instance.skeleton) as Skeleton3D
+	if skin == null or skeleton == null:
+		return instance.mesh.get_aabb()
+	var transforms: Array[Transform3D] = []
+	for bind in skin.get_bind_count():
+		var bone := skin.get_bind_bone(bind)
+		if bone < 0:
+			bone = skeleton.find_bone(skin.get_bind_name(bind))
+		if bone < 0:
+			return instance.mesh.get_aabb()
+		transforms.append(skeleton.get_bone_global_rest(bone) * skin.get_bind_pose(bind))
+	var bounds := AABB()
+	var first := true
+	for surface in instance.mesh.get_surface_count():
+		var arrays := instance.mesh.surface_get_arrays(surface)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		if arrays[Mesh.ARRAY_BONES] == null or points.is_empty():
+			return instance.mesh.get_aabb()
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+		var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+		@warning_ignore("integer_division")
+		var stride := weights.size() / points.size()
+		for i in points.size():
+			var point := Vector3.ZERO
+			for j in stride:
+				var offset := i * stride + j
+				if weights[offset] > 0.0:
+					point += (transforms[indices[offset]] * points[i]) * weights[offset]
+			if first:
+				bounds = AABB(point, Vector3.ZERO)
+				first = false
+			else:
+				bounds = bounds.expand(point)
+	return bounds
 
 
 func _visual_relative(n: Node3D, root: Node3D) -> Transform3D:
@@ -272,26 +320,32 @@ func _capture_anim(inst: Node3D) -> void:
 		break
 	if _anim_player == null:
 		return
-	var names := _anim_player.get_animation_list()
+	_clips.clear()
+	for clip in _anim_player.get_animation_list():
+		_clips[StringName(clip)] = clip
+		var short_name := String(clip).split("|")[-1].to_lower()
+		if CLIP_ALIASES.has(short_name):
+			_clips[StringName(CLIP_ALIASES[short_name])] = clip
+	if not _clips.has(&"walk") and _clips.has(&"run"):
+		_clips[&"walk"] = _clips[&"run"]
+	if not _clips.has(&"run") and _clips.has(&"walk"):
+		_clips[&"run"] = _clips[&"walk"]
 	for clip in LOOP_CLIPS:
-		if names.has(clip):
-			var anim := _anim_player.get_animation(clip)
-			if anim != null:
-				anim.loop_mode = Animation.LOOP_LINEAR
-	if names.has("attack"):
-		var attack := _anim_player.get_animation("attack")
-		_attack_anim_len = attack.length if attack != null else 0.0
+		if _clips.has(StringName(clip)):
+			_anim_player.get_animation(_clips[StringName(clip)]).loop_mode = Animation.LOOP_LINEAR
+	if _clips.has(&"attack"):
+		_attack_anim_len = _anim_player.get_animation(_clips[&"attack"]).length
 
 
 func _play_anim(anim: StringName, speed := 1.0) -> void:
 	if _anim_player == null:
 		return
-	if not _anim_player.has_animation(String(anim)):
+	if not _clips.has(anim):
 		return
 	if _current_anim == anim and _anim_player.is_playing():
 		return
 	_anim_player.speed_scale = speed
-	_anim_player.play(String(anim))
+	_anim_player.play(_clips[anim])
 	_current_anim = anim
 
 
@@ -375,7 +429,6 @@ func _ready() -> void:
 	_build_visuals()
 	_apply_geometry()
 	_apply_visual()
-	_apply_default_visual()
 
 
 func _physics_process(delta: float) -> void:

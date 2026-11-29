@@ -182,12 +182,12 @@ func _spawn_wave(id: String, wave: Dictionary) -> void:
 		if enemy == null:
 			continue
 		enemy.call(&"configure", StringName(String(kinds[i])), _floor_number, at + Vector3.UP * SPAWN_LIFT)
-		_spawn_root.add_child(enemy)
-		enemy.global_position = at + Vector3.UP * SPAWN_LIFT
 		if not visuals.is_empty():
 			var visual := String(visuals[i % visuals.size()])
 			if not visual.is_empty() and enemy.has_method(&"set_visual"):
 				enemy.call(&"set_visual", visual)
+		_spawn_root.add_child(enemy)
+		enemy.global_position = at + Vector3.UP * SPAWN_LIFT
 		if not affix.is_empty() and enemy.has_method(&"apply_affix"):
 			enemy.call(&"apply_affix", affix)
 		if enemy.has_method(&"set_speed_multiplier"):

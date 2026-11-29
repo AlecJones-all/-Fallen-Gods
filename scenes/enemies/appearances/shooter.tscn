@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/appearances/shooter_body.scn" id="1"]
+[ext_resource type="Script" path="res://scripts/enemies/mob_appearance.gd" id="2"]
+[ext_resource type="AnimationLibrary" path="res://scenes/enemies/appearances/shooter_motion.res" id="3"]
+
+[node name="ShooterAppearance" type="Node3D"]
+script = ExtResource("2")
+motion = ExtResource("3")
+
+[node name="Model" parent="." instance=ExtResource("1")]
