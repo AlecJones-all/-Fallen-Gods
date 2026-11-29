@@ -28,9 +28,9 @@ func _setup_ground() -> void:
 	image.generate_mipmaps()
 	var material := StandardMaterial3D.new()
 	material.albedo_texture = ImageTexture.create_from_image(image)
-	material.uv1_scale = Vector3(9.0, 4.25, 1.0)
+	material.uv1_scale = Vector3(5.0, 3.0, 1.0)
 	material.texture_repeat = true
-	material.albedo_color = Color(0.63, 0.59, 0.64, 1.0)
+	material.albedo_color = Color(0.55, 0.59, 0.60, 1.0)
 	material.roughness = 0.57
 	material.metallic = 0.0
 	$Ground.mesh = _shore_mesh(false)
@@ -46,7 +46,9 @@ func _shore_mesh(shallow: bool) -> ArrayMesh:
 	var segments := 64
 	for i in range(segments + 1):
 		var x := -24.0 + 48.0 * float(i) / float(segments)
-		var edge := -5.4 + 0.40 * sin(x * 0.31) + 0.18 * sin(x * 0.73)
+		# 轮廓以 48m 为周期，两端拼接时位置和切线一致。
+		var phase := TAU * (x + 24.0) / 48.0
+		var edge := -5.4 + 0.40 * sin(phase) + 0.18 * sin(phase * 2.0 + 0.3)
 		var near_z := edge - 0.65 if shallow else edge
 		var far_z := edge + 0.50 if shallow else 22.0
 		var y := 0.015 if shallow else 0.0
