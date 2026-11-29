@@ -43,4 +43,4 @@ position = Vector3(0, 0.06, 15.0)
 
 [node name="CameraRig" parent="." instance=ExtResource("3")]
 script = ExtResource("4")
-ortho_override = 33.0
+ortho_override = 12.0
