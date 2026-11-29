@@ -27,7 +27,7 @@ const LEVELS := [
 	{ "name": "髓林", "scene": "res://scenes/levels/marrow_forest.tscn" },
 	{ "name": "腺海", "scene": "res://scenes/levels/gland_sea.tscn" },
 	{ "name": "线之法庭", "scene": "res://scenes/levels/thread_court.tscn" },
-	{ "name": "白冕殿", "scene": "" },
+	{ "name": "白冕殿", "scene": "res://scenes/levels/white_crown.tscn" },
 	{ "name": "原初伤口", "scene": "" },
 	{ "name": "疤之唱诗班", "scene": "res://scenes/levels/scar_choir.tscn" },
 	{ "name": "空席", "scene": "res://scenes/levels/empty_seat.tscn" },
