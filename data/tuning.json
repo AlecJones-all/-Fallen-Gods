@@ -245,7 +245,8 @@
 			"aim_lock_sec": 0.1,
 			"attack_cooldown": 1.1,
 			"radius": 0.45,
-			"height": 1.7
+			"height": 1.7,
+			"model": "res://art/characters/教会近战兵/教会近战兵.glb"
 		},
 		"shooter": {
 			"hp": 30.0,
@@ -258,7 +259,8 @@
 			"aim_lock_sec": 0.1,
 			"projectile_speed": 13.0,
 			"radius": 0.4,
-			"height": 1.55
+			"height": 1.55,
+			"model": "res://art/characters/骷髅弓手/骷髅弓手.glb"
 		},
 		"brute": {
 			"hp": 170.0,
@@ -271,11 +273,44 @@
 			"attack_cooldown": 1.6,
 			"radius": 0.85,
 			"height": 2.4,
-			"knockback_resist": 0.75
+			"knockback_resist": 0.75,
+			"model": "res://art/characters/重装处刑兵/重装处刑兵.glb"
+		},
+		"beast": {
+			"hp": 34.0,
+			"speed": 4.0,
+			"damage": 8.0,
+			"attack_range": 2.0,
+			"windup_sec": 0.35,
+			"attack_arc_deg": 150.0,
+			"aim_lock_sec": 0.1,
+			"attack_cooldown": 1.2,
+			"radius": 0.45,
+			"height": 1.15,
+			"knockback_resist": 0.1
 		},
 		"scaling": {
 			"hp_per_floor": 0.16,
 			"damage_per_floor": 0.10
+		},
+		"boss_dream_wolf": {
+			"name": "食梦狼",
+			"hp": 800.0,
+			"speed": 3.4,
+			"damage": 14.0,
+			"radius": 0.9,
+			"height": 2.4,
+			"knockback_resist": 0.9,
+			"slam_range": 3.2,
+			"slam_radius": 4.4,
+			"slam_windup": 0.6,
+			"slam_cooldown": 2.2,
+			"volley_interval": 4.2,
+			"volley_windup_sec": 0.7,
+			"volley_count": 8,
+			"projectile_speed": 10.0,
+			"phase_two": 0.66,
+			"phase_three": 0.33
 		},
 		"boss": {
 			"name": "深渊守望者",

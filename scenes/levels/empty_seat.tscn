@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/empty_seat.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/camera/camera_rig.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4"]
+
+[sub_resource type="Environment" id="Mood"]
+background_mode = 1
+background_color = Color(0.051, 0.043, 0.078, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.46, 0.49, 0.58, 1)
+ambient_light_energy = 0.44
+tonemap_mode = 2
+tonemap_exposure = 1.0
+ssao_enabled = true
+ssao_radius = 1.1
+ssao_intensity = 2.0
+glow_enabled = true
+glow_intensity = 0.6
+fog_enabled = true
+fog_light_color = Color(0.078, 0.063, 0.122, 1)
+fog_light_energy = 0.6
+fog_density = 0.008
+
+[node name="EmptySeat" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("Mood")
+
+[node name="MoonLight" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-55, 22, 0)
+light_color = Color(0.624, 0.69, 0.8, 1)
+light_energy = 0.85
+shadow_enabled = true
+shadow_blur = 1.5
+directional_shadow_max_distance = 150.0
+
+[node name="FillLight" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-24, -160, 0)
+light_color = Color(0.29, 0.33, 0.44, 1)
+light_energy = 0.35
+
+[node name="Player" parent="." instance=ExtResource("2")]
+position = Vector3(0, 0.06, 50)
+
+[node name="CameraRig" parent="." instance=ExtResource("3")]
+ortho_override = 20.0
+
+[node name="HUD" parent="." instance=ExtResource("4")]

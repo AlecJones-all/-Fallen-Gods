@@ -20,6 +20,13 @@
 /assets/art/weapons/**/*.glb filter=lfs diff=lfs merge=lfs -text
 /assets/art/weapons/**/*.png filter=lfs diff=lfs merge=lfs -text
 
+# Level prop models and VFX plates exported for levels 5–13. These live under
+# assets/ instead of art/, so the /art/** rules above never matched them and
+# multi-megabyte GLBs would have entered the repo as plain blobs.
+/assets/art/levels/**/*.glb filter=lfs diff=lfs merge=lfs -text
+/assets/art/levels/**/*.png filter=lfs diff=lfs merge=lfs -text
+/assets/art/vfx/**/*.png filter=lfs diff=lfs merge=lfs -text
+
 # Preview renders and any remaining model deliverables that fall outside the
 # scoped directories above. Models are binary deliverables: they must always
 # travel through LFS, never as plain blobs.

@@ -55,3 +55,19 @@ assets/anim_src/*.blend1
 
 # Build output of tools/build_anim_pack.gd (regenerated, not a deliverable).
 /dist/
+
+# Python bytecode from the asset pipeline scripts under tools/.
+__pycache__/
+*.pyc
+
+# JPEGs at the root of assets/anim_src are extracted textures from the same
+# third-party packs as the GLBs above; local input only.
+assets/anim_src/*.jpg
+
+# Meshy weapon downloads bring extracted texture sidecars next to each GLB
+# (`*_0.jpg`, `*_Image_0.png`). Only concept boards and the "-游戏" build ship,
+# so the sidecars stay local. Patterns are shape-based, so future concept art
+# under a different name is still tracked.
+/assets/art/weapons/*_[0-9].jpg
+/assets/art/weapons/*_[0-9].png
+/assets/art/weapons/*_Image_[0-9].png

@@ -48,47 +48,59 @@ mesh = SubResource("ShallowsMesh")
 material_override = SubResource("ShallowMaterial")
 cast_shadow = 0
 
+[node name="JoinWest" type="Marker3D" parent="."]
+position = Vector3(-24, 0, 0)
+
+[node name="JoinEast" type="Marker3D" parent="."]
+position = Vector3(24, 0, 0)
+
 [node name="Assets" type="Node3D" parent="."]
 
 [node name="Bank01" type="Node3D" parent="Assets"]
-position = Vector3(-18, 0, -7.3)
+position = Vector3(-18, 0, -6.6)
 rotation = Vector3(0, 1.55, 0)
 scale = Vector3(6, 6, 6)
 metadata/asset_kind = "bank"
 
 [node name="Bank02" type="Node3D" parent="Assets"]
-position = Vector3(-12, 0, -7.4)
+position = Vector3(-12, 0, -6.7)
 rotation = Vector3(0, 1.62, 0)
 scale = Vector3(6, 6, 6)
 metadata/asset_kind = "bank"
 
 [node name="Bank03" type="Node3D" parent="Assets"]
-position = Vector3(-6, 0, -7.4)
+position = Vector3(-6, 0, -6.7)
 rotation = Vector3(0, 1.53, 0)
 scale = Vector3(6, 6, 6)
 metadata/asset_kind = "bank"
 
 [node name="Bank04" type="Node3D" parent="Assets"]
-position = Vector3(0, 0, -7.3)
+position = Vector3(0, 0, -6.6)
 rotation = Vector3(0, 1.57, 0)
 scale = Vector3(6, 6, 6)
 metadata/asset_kind = "bank"
 
 [node name="Bank05" type="Node3D" parent="Assets"]
-position = Vector3(6, 0, -7.4)
+position = Vector3(6, 0, -6.7)
 rotation = Vector3(0, 1.62, 0)
 scale = Vector3(6, 6, 6)
 metadata/asset_kind = "bank"
 
 [node name="Bank06" type="Node3D" parent="Assets"]
-position = Vector3(12, 0, -7.4)
+position = Vector3(12, 0, -6.7)
 rotation = Vector3(0, 1.53, 0)
 scale = Vector3(6, 6, 6)
 metadata/asset_kind = "bank"
 
 [node name="Bank07" type="Node3D" parent="Assets"]
-position = Vector3(18, 0, -7.3)
+position = Vector3(18, 0, -6.6)
 rotation = Vector3(0, 1.58, 0)
+scale = Vector3(6, 6, 6)
+metadata/asset_kind = "bank"
+
+[node name="Bank08" type="Node3D" parent="Assets"]
+position = Vector3(24, 0, -6.7)
+rotation = Vector3(0, 1.57, 0)
 scale = Vector3(6, 6, 6)
 metadata/asset_kind = "bank"
 
