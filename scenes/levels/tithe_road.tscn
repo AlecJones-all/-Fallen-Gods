@@ -1,0 +1,66 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/tithe_road.gd" id="1_road"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/camera/camera_rig.tscn" id="3_camera"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4_hud"]
+[ext_resource type="Script" path="res://scripts/levels/tithe_camera.gd" id="5_camera"]
+
+[sub_resource type="Environment" id="Environment_tithe"]
+background_mode = 1
+background_color = Color(0.088, 0.09, 0.098, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.235, 0.262, 0.32, 1)
+ambient_light_energy = 0.30
+tonemap_mode = 2
+tonemap_exposure = 1.16
+ssao_enabled = true
+ssao_radius = 1.7
+ssao_intensity = 2.2
+ssao_power = 1.6
+glow_enabled = true
+glow_intensity = 0.34
+glow_bloom = 0.04
+glow_hdr_threshold = 1.7
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.105, 0.108, 0.112, 1)
+fog_density = 0.0045
+fog_sky_affect = 0.0
+fog_height = 1.2
+fog_height_density = 0.7
+
+[node name="TitheRoad" type="Node3D"]
+script = ExtResource("1_road")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_tithe")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-52, 50, 0)
+light_color = Color(0.72, 0.78, 0.9, 1)
+light_energy = 1.75
+shadow_enabled = true
+shadow_blur = 1.6
+directional_shadow_max_distance = 90.0
+
+[node name="Fill" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-28, 202, 0)
+light_color = Color(0.38, 0.4, 0.46, 1)
+light_energy = 0.42
+
+[node name="Rim" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-38, -140, 0)
+light_color = Color(0.5, 0.56, 0.68, 1)
+light_energy = 0.32
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="Player" parent="World" instance=ExtResource("2_player")]
+position = Vector3(7, 0.06, 0)
+
+[node name="CameraRig" parent="." instance=ExtResource("3_camera")]
+script = ExtResource("5_camera")
+ortho_override = 14.0
+
+[node name="HUD" parent="." instance=ExtResource("4_hud")]
