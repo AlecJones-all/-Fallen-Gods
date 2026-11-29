@@ -50,6 +50,9 @@ var _gallows_beam: Node3D
 var _gallows_ropes: Array[Node3D] = []
 var _gallows_played := false
 var _gallows_top_light: OmniLight3D
+var _rain: GPUParticles3D
+
+@export var rain_enabled := true
 
 
 func _ready() -> void:
@@ -90,6 +93,8 @@ func _ready() -> void:
 	_lore()
 	_start_encounters()
 	_flush_batches()
+	if rain_enabled and not graybox:
+		_build_rain()
 
 
 func _process(delta: float) -> void:
@@ -100,6 +105,52 @@ func _process(delta: float) -> void:
 	if _player != null and is_instance_valid(_player):
 		if not _locked and _player.global_position.z < Z_DOOR_LOCK:
 			_lock_front_door()
+		if _rain != null:
+			# 雨幕跟随玩家（世界坐标粒子，移动时不拖尾）
+			_rain.global_position = _player.global_position + Vector3(0, 10, 0)
+
+
+func _build_rain() -> void:
+	# 阴雨毛毛雨：细雨丝粒子幕，微斜落速拉长；纹理用垂直渐隐渐变，无需贴图文件
+	var rain := GPUParticles3D.new()
+	rain.name = "Rain"
+	rain.amount = 1200
+	rain.lifetime = 1.5
+	rain.local_coords = false
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = Vector3(22, 0.5, 26)
+	pm.direction = Vector3(0.05, -1, 0.09)
+	pm.spread = 1.0
+	pm.initial_velocity_min = 11.0
+	pm.initial_velocity_max = 13.0
+	pm.gravity = Vector3.ZERO
+	pm.scale_min = 0.7
+	pm.scale_max = 1.5
+	pm.particle_flag_align_y = true
+	rain.process_material = pm
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.022, 0.42)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mat.albedo_color = Color(0.56, 0.63, 0.70, 0.38)
+	var gradient := Gradient.new()
+	gradient.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
+	gradient.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+	var tex := GradientTexture2D.new()
+	tex.gradient = gradient
+	tex.fill_from = Vector2(0, 0)
+	tex.fill_to = Vector2(0, 1)
+	tex.width = 4
+	tex.height = 64
+	mat.albedo_texture = tex
+	quad.material = mat
+	rain.draw_pass_1 = quad
+	rain.position = Vector3(0, 10, 0)
+	add_child(rain)
+	_rain = rain
 
 
 func _make_material(key: String, color: String, metal := 0.0, glow := 0.0) -> void:
