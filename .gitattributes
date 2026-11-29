@@ -33,3 +33,4 @@
 /art/previews/**/*.png filter=lfs diff=lfs merge=lfs -text
 /art/previews/**/*.glb filter=lfs diff=lfs merge=lfs -text
 /art/**/*.glb filter=lfs diff=lfs merge=lfs -text
+/scenes/player/asher.scn filter=lfs diff=lfs merge=lfs -text
