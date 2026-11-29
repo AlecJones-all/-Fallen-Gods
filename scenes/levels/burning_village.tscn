@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/burning_village.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/camera/camera_rig.tscn" id="3_camera"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4_hud"]
+[ext_resource type="Script" path="res://scripts/levels/village_camera.gd" id="5_camera"]
+
+[sub_resource type="Environment" id="Mood"]
+background_mode = 1
+background_color = Color(0.043, 0.05, 0.068, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.53, 0.58, 0.70, 1)
+ambient_light_energy = 0.24
+tonemap_mode = 2
+tonemap_exposure = 1.02
+ssao_enabled = true
+ssao_radius = 1.9
+ssao_intensity = 2.2
+glow_enabled = true
+glow_intensity = 0.3
+glow_bloom = 0.08
+fog_enabled = true
+fog_light_color = Color(0.055, 0.065, 0.086, 1)
+fog_light_energy = 0.5
+fog_density = 0.009
+fog_aerial_perspective = 0.3
+
+[node name="BurningVillage" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("Mood")
+
+[node name="MoonLight" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-52, 20, 0)
+light_color = Color(0.71, 0.77, 0.88, 1)
+light_energy = 0.68
+shadow_enabled = true
+shadow_blur = 1.4
+directional_shadow_max_distance = 90.0
+
+[node name="SnowBounce" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-24, 200, 0)
+light_color = Color(0.46, 0.55, 0.7, 1)
+light_energy = 0.46
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector3(0, 0.05, 24)
+
+[node name="CameraRig" parent="." instance=ExtResource("3_camera")]
+script = ExtResource("5_camera")
+ortho_override = 8.7
+
+[node name="HUD" parent="." instance=ExtResource("4_hud")]

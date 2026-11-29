@@ -18,7 +18,7 @@ const STUB_SCENE := "res://scenes/levels/level_stub.tscn"
 static var locks: Array[int] = []
 
 const LEVELS := [
-	{ "name": "焚村", "scene": "" },
+	{ "name": "焚村", "scene": "res://scenes/levels/burning_village.tscn" },
 	{ "name": "什一税道", "scene": "res://scenes/levels/tithe_gate_graybox.tscn" },
 	{ "name": "绞架市集", "scene": "" },
 	{ "name": "白洗礼拜堂", "scene": "res://scenes/levels/whitewash_chapel.tscn" },
