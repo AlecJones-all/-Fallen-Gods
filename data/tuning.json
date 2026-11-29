@@ -313,6 +313,25 @@
 			"phase_two": 0.66,
 			"phase_three": 0.33
 		},
+		"boss_clemens": {
+			"name": "灰烬主教克莱门斯",
+			"hp": 820.0,
+			"speed": 2.7,
+			"damage": 16.0,
+			"radius": 1.1,
+			"height": 3.6,
+			"knockback_resist": 0.95,
+			"slam_range": 4.2,
+			"slam_radius": 6.8,
+			"slam_windup": 0.7,
+			"slam_cooldown": 2.6,
+			"volley_interval": 4.6,
+			"volley_windup_sec": 0.6,
+			"volley_count": 10,
+			"projectile_speed": 10.0,
+			"phase_two": 0.66,
+			"phase_three": 0.33
+		},
 		"boss": {
 			"name": "深渊守望者",
 			"hp": 900.0,

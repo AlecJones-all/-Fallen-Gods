@@ -22,7 +22,7 @@ const LEVELS := [
 	{ "name": "什一税道", "scene": "res://scenes/levels/tithe_gate_graybox.tscn" },
 	{ "name": "绞架市集", "scene": "" },
 	{ "name": "白洗礼拜堂", "scene": "res://scenes/levels/whitewash_chapel.tscn" },
-	{ "name": "沉没大教堂", "scene": "" },
+	{ "name": "沉没大教堂", "scene": "res://scenes/levels/sunken_cathedral.tscn" },
 	{ "name": "根须阶梯", "scene": "res://scenes/levels/root_stair.tscn" },
 	{ "name": "髓林", "scene": "res://scenes/levels/marrow_forest.tscn" },
 	{ "name": "腺海", "scene": "res://scenes/levels/gland_sea.tscn" },

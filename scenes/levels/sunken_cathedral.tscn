@@ -3,15 +3,16 @@
 [ext_resource type="Script" path="res://scripts/levels/sunken_cathedral.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/camera/camera_rig.tscn" id="3"]
+[ext_resource type="Script" path="res://scripts/levels/sunken_camera.gd" id="4"]
 
 [sub_resource type="Environment" id="Mood"]
 background_mode = 1
-background_color = Color(0.055, 0.07, 0.09, 1)
+background_color = Color(0.04, 0.055, 0.075, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.46, 0.56, 0.68, 1)
-ambient_light_energy = 0.3
+ambient_light_color = Color(0.42, 0.52, 0.64, 1)
+ambient_light_energy = 0.16
 tonemap_mode = 2
-tonemap_exposure = 1.02
+tonemap_exposure = 0.82
 ssao_enabled = true
 ssao_radius = 1.6
 ssao_intensity = 1.8
@@ -20,9 +21,9 @@ glow_intensity = 0.42
 ssr_enabled = true
 ssr_max_steps = 96
 fog_enabled = true
-fog_light_color = Color(0.3, 0.37, 0.44, 1)
+fog_light_color = Color(0.22, 0.28, 0.34, 1)
 fog_light_energy = 0.7
-fog_density = 0.0018
+fog_density = 0.0034
 fog_aerial_perspective = 0.3
 
 [node name="SunkenCathedral" type="Node3D"]
@@ -35,4 +36,5 @@ environment = SubResource("Mood")
 position = Vector3(0, 0.06, 16.0)
 
 [node name="CameraRig" parent="." instance=ExtResource("3")]
-ortho_override = 20.0
+script = ExtResource("4")
+ortho_override = 15.0
