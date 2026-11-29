@@ -3,10 +3,60 @@
 原素材 `assets/characters/rogue_knight/Rogue Knight.fbx` 是**无骨架的静态网格**（Godot 导入后 `Skeleton3D` 数量为 0）。
 这里用 Godot 自身把静态网格加工成带骨架、蒙皮和动画的场景，全程可脚本复现，不依赖 Blender / Mixamo。
 
-## 产出
+## 环境资产管线（2026-11-29 扩充，第 3 关绞架市集启用）
 
-- `scenes/player/rogue_knight_rigged.tscn` — 25 根骨骼 + 4 个蒙皮网格 + 4 段动画（idle / walk / run / attack）
-- 被 `scenes/player/player.tscn` 的 `Visual/RogueKnight` 实例化
+Meshy 高模 / 外来 FBX → 关卡可用的 `-游戏` 件，四步走（第 4 关同款约定：米制定标、Y-up、
+底面 y=0、正面 +X、贴图 ≤2048、源件不动）：
+
+```bash
+# 1. 朝向确认：给 GLB 拍 +X/−Y/−X/+Y 四方位图（决定要不要烘 yaw）
+blender -b -P tools/render_glb_views.py -- <in.glb> <out_dir>
+
+# 2. 减面 + 贴图降采样 + 可选缩放/朝向烘焙 + 归位（Blender 5.3 后台）
+#    新增可选参数：[scale]（建议倍率烘进文件）[yaw_deg]（正面转到 +X）
+blender -b -P tools/decimate_glb.py -- <in.glb> <out.glb> [target_tris] [tex_size] [scale] [yaw_deg]
+
+# 3. FBX → GLB（丢图自动按 textures/ 目录接线，蒙皮网格不 apply，留节点缩放）
+blender -b -P tools/fbx_to_glb.py -- <in.fbx> <out.glb> [tex_dir] [target_height] [yaw_deg] [views_dir] [export_anim]
+
+# 3b. 按面片质心分桶拆件（多部件演出用，如绞架 → 柱/梁/绳圈×3）
+blender -b -P tools/split_gallows.py -- <in.glb> <out.glb>
+
+# 4. 贴图重打包为 Godot 可稳定解码的 PNG（Blender 5.3 导出的部分 JPEG Godot 解不出来）
+py tools/repack_glb_tex.py <in.glb> <out.glb> [tex_size]
+```
+
+实例：第 3 关 4 件场景道具 + 萨姆角色，记录见 `art/environments/绞架市集/README.md`、
+`art/characters/疫医_萨姆/README.md`。
+
+## 三主角装配流水线（2026-11-29 新增）
+
+阿舍尔、林野、雀共用同一玩家代码与节点契约（docs/20《装配路线与节点契约》），两条生成路线：
+
+```bash
+# 阿舍尔：减面模型烘焙蒙皮到共享 36 骨战斗骨架（headless 可跑）
+godot --headless --path . --script res://tools/build_asher_player.gd        # → scenes/player/asher.scn
+
+# 林野 / 雀：保留各自 Mixamo 绑定骨架
+godot --headless --path . --script res://tools/build_hero_animations.gd     # → appearances/*_motion.res（12 段重定向）
+godot --headless --path . --script res://tools/build_hero_player.gd         # → appearances/linye.scn / wren.scn
+godot --path . --script res://tools/calibrate_hero_weapons.gd -- linye      # 窗口模式！解九组武器旋转 → dist/hero_grips.json + 七姿态截图
+godot --path . --script res://tools/calibrate_hero_weapons.gd -- wren
+# 改了 hero_grips.json 或 PACK 表后重跑 build_hero_player.gd 让标定值生效
+
+# 雀的游戏模型（源 FBX 自带 Mixamo 绑定，无需上传回件）：
+#   mixamo_pipeline.py convert FBX → GLB；decimate_glb.py（Blender）减面/降采样；repack_glb_tex.py 重打包 PNG
+```
+
+验收 / 冒烟：
+
+```bash
+godot --headless --path . --script res://tools/_hero_asset_probe.gd    # 装配前摸底：骨架/动画/单位/身高
+godot --headless --path . --script res://tools/_hero_visual_probe.gd   # 装配契约断言（节点/12段/武器载入/挂骨）
+godot --path . res://tools/_hero_swap_probe.tscn                       # 实机换装 9 组断言 + 截图 art/previews/hero_swap/
+```
+
+要点与坑（详见 docs/19 §25）：重定向用**子骨方向匹配**（纯增量会叠加 A-pose 静止角，纯世界旋转会把骨架拧躺平）；林野骨架厘米单位，`PalmSocket.scale` 补偿 ×100 否则武器缩成 7.5 mm；标定与换装探针必须窗口模式（headless 下 BoneAttachment3D 世界变换不更新、`_ready` 里的 GLB 载入也不触发）。换装配置在 `data/tuning.json` 的 `player.appearance` / `player.appearances`，开发期 F4 循环三人。
 
 ## 执行顺序（顺序不可颠倒，后一步覆盖前一步的产物）
 
